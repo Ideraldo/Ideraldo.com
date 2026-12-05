@@ -131,6 +131,7 @@ h2 { font-weight: 600; font-size: clamp(40px, 5.4vw, 76px); line-height: 0.95; l
   transition: border-color 200ms var(--ease-out), transform 200ms var(--ease-out);
 }
 .shot img { width: 100%; }
+video.shot { height: auto; background: var(--raised); }
 .shot:hover { border-color: var(--accent); transform: translateY(-2px); }
 
 /* Carreira */

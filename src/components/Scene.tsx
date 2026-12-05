@@ -6,44 +6,88 @@ import { useEffect, useRef } from "react";
 // conforme a página rola, os pontos se desmontam e remontam na forma da próxima seção.
 // O mouse gira o objeto e afasta os pontos próximos do cursor. Canvas 2D puro, sem bibliotecas.
 
-type Forma = "esfera" | "camadas" | "folha" | "onda" | "barras" | "cartas";
+type Forma = "esfera" | "codigo" | "folha" | "robo" | "barras" | "cartas" | "envelope";
 type P3 = [number, number, number];
 
 const rnd = (a = 1) => (Math.random() * 2 - 1) * a;
 
 function esfera(n: number): P3[] {
   const out: P3[] = [];
-  const nucleo = Math.floor(n * 0.18);
-  const casca = n - nucleo;
   const phi = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < casca; i++) {
-    const y = 1 - (i / (casca - 1)) * 2;
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i / (n - 1)) * 2;
     const r = Math.sqrt(1 - y * y);
     out.push([Math.cos(phi * i) * r, y, Math.sin(phi * i) * r]);
-  }
-  for (let i = 0; i < nucleo; i++) {
-    const u = Math.random() * Math.PI * 2, v = Math.acos(rnd()), r = 0.42 * Math.cbrt(Math.random());
-    out.push([r * Math.sin(v) * Math.cos(u), r * Math.cos(v), r * Math.sin(v) * Math.sin(u)]);
   }
   return out;
 }
 
-// Quatro planos empilhados: sistemas em camadas.
-function camadas(n: number): P3[] {
+// Pontos amostrados de um texto desenhado num canvas, com um pouco de profundidade.
+function glifo(texto: string, fonte: string): [number, number][] {
+  const S = 360, c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d");
+  if (!g) return [[0, 0]];
+  g.font = fonte; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff";
+  g.fillText(texto, S / 2, S / 2);
+  const px = g.getImageData(0, 0, S, S).data, pts: [number, number][] = [];
+  for (let y = 0; y < S; y += 2) for (let x = 0; x < S; x += 2) if (px[(y * S + x) * 4 + 3] > 120) pts.push([(x / S) * 2 - 1, 1 - (y / S) * 2]);
+  return pts.length ? pts : [[0, 0]];
+}
+
+// Aresta ou face de uma caixa: usado no robô.
+function caixa(c: P3, h: P3, aresta = 0.6): P3 {
+  const p: P3 = [rnd(h[0]), rnd(h[1]), rnd(h[2])];
+  const eixo = Math.floor(Math.random() * 3);
+  if (Math.random() < aresta) { for (let k = 0; k < 3; k++) if (k !== eixo) p[k] = Math.sign(p[k] || 1) * h[k]; }
+  else p[eixo] = Math.sign(p[eixo] || 1) * h[eixo];
+  return [c[0] + p[0], c[1] + p[1], c[2] + p[2]];
+}
+
+// </> em relevo: engenharia de software.
+function codigo(n: number): P3[] {
+  const g = glifo("</>", '700 150px "JetBrains Mono", ui-monospace, monospace');
+  return Array.from({ length: n }, (_, i) => {
+    const [x, y] = g[Math.floor(Math.random() * g.length)];
+    return [x * 1.65 + rnd(0.006), y * 1.65 + rnd(0.006), i % 3 === 0 ? rnd(0.16) : (i % 2 ? 0.16 : -0.16)] as P3;
+  });
+}
+
+// Robozinho: cabeça com rosto, antena, corpo, braços e pernas.
+function robo(n: number): P3[] {
   const out: P3[] = [];
-  const ys = [-0.78, -0.26, 0.26, 0.78];
   for (let i = 0; i < n; i++) {
-    if (i % 12 === 0) {
-      const cx = [-0.5, 0, 0.5][i % 3], cz = [-0.4, 0.4][i % 2];
-      out.push([cx, rnd(0.78), cz]);
-      continue;
-    }
-    const y = ys[i % 4];
-    const borda = i % 5 === 0;
-    let x = rnd(0.72), z = rnd(0.6);
-    if (borda && i % 2) x = Math.sign(x) * 0.72;
-    else if (borda) z = Math.sign(z) * 0.6;
-    out.push([x, y, z]);
+    const k = Math.random();
+    if (k < 0.34) out.push(caixa([0, 0.36, 0], [0.5, 0.36, 0.36]));
+    else if (k < 0.44) { // olhos
+      const lado = i % 2 ? 1 : -1, a = Math.random() * 6.283, r = 0.085 * Math.sqrt(Math.random());
+      out.push([lado * 0.21 + Math.cos(a) * r, 0.43 + Math.sin(a) * r, 0.37]);
+    } else if (k < 0.5) { // sorriso
+      const a = Math.PI * (1.2 + Math.random() * 0.6);
+      out.push([Math.cos(a) * 0.17, 0.33 + Math.sin(a) * 0.12, 0.37]);
+    } else if (k < 0.55) { // antena
+      if (i % 3) out.push([rnd(0.008), 0.72 + Math.random() * 0.2, 0]);
+      else { const a = Math.random() * 6.283, b = Math.acos(rnd()); out.push([0.07 * Math.sin(b) * Math.cos(a), 0.98 + 0.07 * Math.cos(b), 0.07 * Math.sin(b) * Math.sin(a)]); }
+    } else if (k < 0.6) out.push(caixa([i % 2 ? 0.57 : -0.57, 0.36, 0], [0.06, 0.14, 0.14]));
+    else if (k < 0.82) out.push(caixa([0, -0.36, 0], [0.33, 0.28, 0.25]));
+    else if (k < 0.91) { // braços
+      const lado = i % 2 ? 1 : -1, t = Math.random();
+      out.push([lado * (0.36 + t * 0.26) + rnd(0.03), -0.2 - t * 0.3 + rnd(0.03), rnd(0.05)]);
+    } else out.push(caixa([i % 2 ? 0.17 : -0.17, -0.82, 0.02], [0.09, 0.17, 0.11]));
+  }
+  return out;
+}
+
+// Envelope: mensagem.
+function envelope(n: number): P3[] {
+  const out: P3[] = [];
+  const W = 0.98, H = 0.64;
+  for (let i = 0; i < n; i++) {
+    const k = Math.random(), z = i % 2 ? 0.05 : -0.05, t = Math.random();
+    if (k < 0.4) { const lado = i % 4, u = rnd(); out.push(lado < 2 ? [u * W, lado ? H : -H, z] : [lado === 2 ? W : -W, u * H, z]); }
+    else if (k < 0.66) { const lado = i % 2 ? 1 : -1; out.push([lado * W * (1 - t), H - t * (H + 0.08), 0.06]); }
+    else if (k < 0.82) { const lado = i % 2 ? 1 : -1; out.push([lado * W * (1 - t * 0.62), -H + t * (H * 0.74), 0.06]); }
+    else out.push([rnd(W), rnd(H), -0.05]);
   }
   return out;
 }
@@ -72,34 +116,32 @@ function folha(n: number): P3[] {
   return out;
 }
 
-// Disco de ondas concêntricas: voz.
-function onda(n: number): P3[] {
-  const out: P3[] = [];
-  const c = Math.cos(-1.02), s = Math.sin(-1.02);
-  for (let i = 0; i < n; i++) {
-    const anel = Math.floor(Math.random() * 16);
-    const r = 0.08 + anel * 0.068 + rnd(0.004);
-    const a = Math.random() * Math.PI * 2;
-    const y0 = 0.26 * Math.sin(r * 11) * (1.15 - r);
-    const x = Math.cos(a) * r, z0 = Math.sin(a) * r;
-    out.push([x, y0 * c - z0 * s, y0 * s + z0 * c]);
-  }
-  return out;
-}
-
-// Gráfico de barras em 3D.
+// Gráfico de barras com uma moeda de cifrão por cima.
 function barras(n: number): P3[] {
   const out: P3[] = [];
-  const hs = [0.45, 0.8, 0.62, 1.15, 1.62];
+  const hs = [0.4, 0.68, 0.54, 0.95, 1.3];
   const total = hs.reduce((a, b) => a + b, 0);
+  const cifrao = glifo("$", '700 250px "Schibsted Grotesk", system-ui, sans-serif');
+  const mx = -0.5, my = 0.66, R = 0.36;
   for (let i = 0; i < n; i++) {
-    if (i % 9 === 0) { out.push([rnd(1.0), -0.82, rnd(0.3)]); continue; }
+    const k = Math.random();
+    if (k < 0.16) { // aro da moeda
+      const a = Math.random() * 6.283, r = Math.random() < 0.3 ? R * 0.84 : R;
+      out.push([mx + Math.cos(a) * r, my + Math.sin(a) * r, i % 3 === 0 ? rnd(0.05) : (i % 2 ? 0.05 : -0.05)]);
+      continue;
+    }
+    if (k < 0.3) { // cifrão
+      const [gx, gy] = cifrao[Math.floor(Math.random() * cifrao.length)];
+      out.push([mx + gx * 0.5, my + gy * 0.5, i % 2 ? 0.055 : -0.055]);
+      continue;
+    }
+    if (k < 0.37) { out.push([rnd(1.0), -0.92, rnd(0.3)]); continue; }
     let pick = Math.random() * total, b = 0;
     while (pick > hs[b]) pick -= hs[b++];
     const cx = -0.8 + b * 0.4, h = hs[b], w = 0.13;
     const face = Math.floor(Math.random() * 5);
-    const y = -0.8 + Math.random() * h;
-    if (face === 4) out.push([cx + rnd(w), -0.8 + h, rnd(w)]);
+    const y = -0.9 + Math.random() * h;
+    if (face === 4) out.push([cx + rnd(w), -0.9 + h, rnd(w)]);
     else if (face < 2) out.push([cx + (face ? w : -w), y, rnd(w)]);
     else out.push([cx + rnd(w), y, face === 2 ? w : -w]);
   }
@@ -131,7 +173,7 @@ function cartas(n: number): P3[] {
   return out;
 }
 
-const GERADORES: Record<Forma, (n: number) => P3[]> = { esfera, camadas, folha, onda, barras, cartas };
+const GERADORES: Record<Forma, (n: number) => P3[]> = { esfera, codigo, folha, robo, barras, cartas, envelope };
 
 export default function Scene() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -147,6 +189,10 @@ export default function Scene() {
 
     const formas = {} as Record<Forma, P3[]>;
     (Object.keys(GERADORES) as Forma[]).forEach((f) => (formas[f] = GERADORES[f](N)));
+    // As formas feitas de texto são refeitas quando as fontes do site terminam de carregar.
+    Promise.all([document.fonts.load('700 150px "JetBrains Mono"'), document.fonts.load('700 250px "Schibsted Grotesk"')])
+      .then(() => { formas.codigo = codigo(N); formas.barras = barras(N); })
+      .catch(() => {});
     const disp: P3[] = Array.from({ length: N }, () => [rnd(1.7), rnd(1.7), rnd(1.7)]);
     const tom = new Uint8Array(N).map(() => { const r = Math.random(); return r < 0.03 ? 2 : r < 0.2 ? 1 : 0; });
     const tam = new Float32Array(N).map(() => 0.7 + Math.random() * 0.9);

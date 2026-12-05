@@ -73,29 +73,19 @@ export type Projeto = {
   stack: string[];
   link?: string; // site no ar; o bloco só mostra o link quando ele existe
   img?: string; // captura de tela real, em public/shots
-  forma: "folha" | "onda" | "barras" | "cartas"; // forma que a nuvem de pontos assume nesta seção
+  video?: string; // vídeo curto de demonstração, em public/shots
+  forma: "folha" | "robo" | "barras" | "cartas"; // forma que a nuvem de pontos assume nesta seção
   resultado: string; // uma frase de resultado
 };
 
 export const projetos: Projeto[] = [
-  {
-    nome: "Estuda10",
-    estado: "no ar",
-    texto:
-      "SaaS que transforma PDFs e anotações de professores em provas e simulados, com RAG sobre os documentos indexados. Pergunta o que falta quando o pedido é vago. Criei para minha mãe, que é professora.",
-    stack: ["React", "Supabase", "pgvector", "Gemini", "Stripe"],
-    link: "https://estuda10.com.br",
-    img: "/shots/estuda10.jpg",
-    forma: "folha",
-    resultado: "No ar, com cadastro, planos pagos e teste grátis.",
-  },
   {
     nome: "Ideraldinho",
     estado: "em construção",
     texto:
       "Assistente de voz cliente-servidor. O aparelho capta, transcreve e fala localmente; o gateway remoto guarda o LLM e as ferramentas que precisam de internet. Timers e alarmes rodam sempre no aparelho, mesmo offline.",
     stack: ["Python", "faster-whisper", "Piper", "LLM"],
-    forma: "onda",
+    forma: "robo",
     resultado: "Rodando no PC, a caminho do Raspberry Pi.",
   },
   {
@@ -116,8 +106,20 @@ export const projetos: Projeto[] = [
     stack: ["Flutter", "Dart", "Flame"],
     link: "https://dragons-playtest.pages.dev",
     img: "/shots/dragons.jpg",
+    video: "/shots/dragons.mp4",
     forma: "cartas",
     resultado: "Playtest jogável no navegador.",
+  },
+  {
+    nome: "Estuda10",
+    estado: "no ar",
+    texto:
+      "SaaS que transforma PDFs e anotações de professores em provas e simulados, com RAG sobre os documentos indexados. Pergunta o que falta quando o pedido é vago. Criei para minha mãe, que é professora.",
+    stack: ["React", "Supabase", "pgvector", "Gemini", "Stripe"],
+    link: "https://estuda10.com.br",
+    img: "/shots/estuda10.jpg",
+    forma: "folha",
+    resultado: "No ar, com cadastro, planos pagos e teste grátis.",
   },
 ];
 
@@ -143,11 +145,5 @@ export const carreira: Cargo[] = [
     cargo: "Software Developer",
     onde: "GFT Technologies",
     texto: "Alocado numa gestora de investimentos dos EUA. Entrei como estagiário e fui efetivado em dez meses.",
-  },
-  {
-    quando: "2023 · 2024",
-    cargo: "Backend, Garage Lab",
-    onde: "FIAP",
-    texto: "Primeira ferramenta brasileira de Breach and Attack Simulation, com C#, Angular e Python.",
   },
 ];

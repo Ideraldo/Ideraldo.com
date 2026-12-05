@@ -44,14 +44,15 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="carreira" className="stage career" data-forma="camadas">
+        <section id="carreira" className="stage career" data-forma="codigo">
           <div className="wrap">
             <div className="col">
               <p className="kicker"><span>Carreira</span></p>
               <h2>Cinco anos de backend em produção</h2>
               <p className="body">
                 Bacharel em Sistemas de Informação e pós-graduado em Inteligência Artificial pela FIAP.
-                Inglês avançado.
+                Na graduação, fiz iniciação científica no Garage Lab, no backend da primeira ferramenta
+                brasileira de Breach and Attack Simulation. Inglês avançado.
               </p>
 
               <ol className="timeline">
@@ -107,7 +108,10 @@ export default function Home() {
                       Abrir {p.link.replace("https://", "")} <span aria-hidden="true">↗</span>
                     </a>
                   )}
-                  {p.img && p.link && (
+                  {p.video && (
+                    <video className="shot" src={p.video} poster={p.img} autoPlay muted loop playsInline preload="metadata" aria-label={`Demonstração do ${p.nome}`} />
+                  )}
+                  {!p.video && p.img && p.link && (
                     <a className="shot" href={p.link} target="_blank" rel="noopener" aria-label={`Abrir ${p.nome}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={p.img} alt={`Tela do ${p.nome}`} loading="lazy" />
@@ -119,7 +123,7 @@ export default function Home() {
           ))}
         </div>
 
-        <section id="contato" className="stage contact-stage" data-forma="esfera">
+        <section id="contato" className="stage contact-stage" data-forma="envelope">
           <div className="wrap">
             <div className="col">
               <p className="kicker"><span>Contato</span></p>

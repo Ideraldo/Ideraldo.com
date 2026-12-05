@@ -21,7 +21,7 @@ npm run lint
 ## Onde as coisas estão
 
 - `src/content/site.ts` — todo o texto editável: `casos` (entregas nas empresas), `projetos` (projetos pessoais, com `forma`, `resultado`, `img` e `link`), `carreira`, `contato`. Mexa aqui para mudar conteúdo, não nos componentes.
-- `src/components/Scene.tsx` — a nuvem de pontos 3D fixa atrás do conteúdo (canvas 2D puro, sem bibliotecas). Cada seção com `data-forma` define uma forma (`esfera`, `camadas`, `folha`, `onda`, `barras`, `cartas`); a rolagem desmonta e remonta os pontos entre formas, e o mouse gira o objeto e afasta os pontos. Para criar uma forma nova, adicione um gerador que devolve N pontos em [-1, 1] e registre em `GERADORES`.
+- `src/components/Scene.tsx` — a nuvem de pontos 3D fixa atrás do conteúdo (canvas 2D puro, sem bibliotecas). Cada seção com `data-forma` define uma forma (`esfera`, `codigo`, `robo`, `barras` com moeda, `cartas`, `folha`, `envelope`; as de texto usam o amostrador `glifo`); a rolagem desmonta e remonta os pontos entre formas, e o mouse gira o objeto e afasta os pontos. Para criar uma forma nova, adicione um gerador que devolve N pontos em [-1, 1] e registre em `GERADORES`.
 - `src/components/ui.tsx` — toggle de tema e botão de copiar e-mail.
 - `src/app/globals.css` — tokens (escuro é o padrão; claro via `data-theme="light"`) e todo o layout.
 - `public/shots/` — capturas de tela reais dos projetos no ar.
