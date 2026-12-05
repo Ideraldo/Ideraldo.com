@@ -1,5 +1,7 @@
 # Contexto do projeto ideraldo.com
 
+> **Atualização de dez/2026 (vale sobre o que conflitar abaixo):** o site foi redesenhado. Saíram o hero-diagrama, a trilha, a grade e as demos de cache e fila do /lab (o Ideraldo prefere mostrar resultados reais a trechos de código e fluxos). Entrou um palco escuro com uma nuvem de pontos 3D (`Scene.tsx`) que muda de forma por seção: esfera no hero, camadas na carreira, e uma forma por projeto (folha, onda, barras, cartas). Ordem: hero, carreira, projetos (um por tela, com captura real e link), contato. Próximos passos combinados: (1) retrato do Ideraldo em pontos no hero, quando ele enviar uma foto; (2) captura do RuiFinance em modo demo e uma tela de jogo do Dragons; (3) vídeo do Ideraldinho.
+
 Documento de referência para continuar o portfólio. O `CLAUDE.md` na raiz tem o resumo rápido e o mapa do código; aqui está o porquê de cada decisão, os projetos que o site mostra e o roadmap.
 
 ## 1. Objetivo do site

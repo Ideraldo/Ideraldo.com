@@ -4,7 +4,7 @@ Contexto para agentes que forem continuar este projeto. Leia também `docs/CONTE
 
 ## O que é
 
-Portfólio pessoal do Ideraldo Rui, no domínio `ideraldo.com`. Engenheiro de software backend (C#/.NET, Node/TS, Python), hoje no Itaú. O site é desenhado como uma arquitetura de serviços: o hero é um diagrama "você → gateway → serviços" e cada serviço leva a uma seção.
+Portfólio pessoal do Ideraldo Rui, no domínio `ideraldo.com`. Engenheiro de software backend (C#/.NET, Node/TS, Python), hoje no Itaú. Posicionamento: "Engenheiro de software com IA aplicada". O site é um palco escuro com uma nuvem de pontos 3D interativa.
 
 ## Stack e comandos
 
@@ -20,19 +20,19 @@ npm run lint
 
 ## Onde as coisas estão
 
-- `src/content/site.ts` — todo o texto editável: `casos` (projetos nas empresas), `projetos` (projetos pessoais), `carreira`, `contato`. Mexa aqui para mudar conteúdo, não nos componentes.
-- `src/lib/cache.ts` — cache-aside com single-flight, TTL com jitter e stale-on-error. É o código que a demo de cache executa de verdade.
-- `src/lib/canvas.ts` — helper de canvas (DPR, tema, reduced-motion) usado pelas demos.
-- `src/components/CacheDemo.tsx`, `QueueDemo.tsx` — demos interativas do `/lab`.
-- `src/components/Topology.tsx` — o hero em forma de diagrama, que também é a navegação.
+- `src/content/site.ts` — todo o texto editável: `casos` (entregas nas empresas), `projetos` (projetos pessoais, com `forma`, `resultado`, `img` e `link`), `carreira`, `contato`. Mexa aqui para mudar conteúdo, não nos componentes.
+- `src/components/Scene.tsx` — a nuvem de pontos 3D fixa atrás do conteúdo (canvas 2D puro, sem bibliotecas). Cada seção com `data-forma` define uma forma (`esfera`, `camadas`, `folha`, `onda`, `barras`, `cartas`); a rolagem desmonta e remonta os pontos entre formas, e o mouse gira o objeto e afasta os pontos. Para criar uma forma nova, adicione um gerador que devolve N pontos em [-1, 1] e registre em `GERADORES`.
 - `src/components/ui.tsx` — toggle de tema e botão de copiar e-mail.
-- `src/app/globals.css` — tokens de cor e tipografia (tema claro e escuro) e todo o layout.
+- `src/app/globals.css` — tokens (escuro é o padrão; claro via `data-theme="light"`) e todo o layout.
+- `public/shots/` — capturas de tela reais dos projetos no ar.
 
 ## Direção visual
 
-Conceito "diagrama vivo" / blueprint. Paleta: cinza frio, tinta quase preta, cobalto como única cor de marca, amarelo só para os "pacotes" em trânsito nas animações. Fontes: Schibsted Grotesk (texto) e JetBrains Mono (rotas, rótulos, números). Cantos retos.
+Palco escuro com um objeto 3D pontilhado que muda de forma a cada seção (referência: heros de nuvem de pontos, feitos aqui do zero). Texto na coluna esquerda, objeto à direita; no celular o objeto fica atrás do texto, apagado. Cobalto como única cor de marca, amarelo só em alguns pontos. Fontes: Schibsted Grotesk e JetBrains Mono. Cantos retos.
 
-Regras de motion (seguem o Emil Kowalski): entrada única no hero, interações abaixo de 200ms, só `transform` e `opacity`, nada animando ao rolar a página, respeitar `prefers-reduced-motion`.
+O site não mostra trechos de código nem diagramas de fluxo: mostra resultados (sites no ar, capturas reais). O Ideraldo explica a parte técnica em conversa.
+
+Motion: entrada única no hero, interações abaixo de 200ms, respeitar `prefers-reduced-motion` (a cena para de girar).
 
 ## Skills de design (em `.claude/skills`)
 
