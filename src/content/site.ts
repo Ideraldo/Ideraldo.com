@@ -95,6 +95,8 @@ export const projetos: Projeto[] = [
       "Controle financeiro pessoal que eu uso no dia a dia, do lançamento de gastos aos relatórios. Next.js no front, Supabase no back.",
     stack: ["Next.js", "Supabase", "TypeScript"],
     link: "https://financas.ideraldo.com",
+    img: "/shots/ruifinance.jpg",
+    video: "/shots/ruifinance.mp4",
     forma: "barras",
     resultado: "Em uso diário, com modo demo aberto para quem quiser testar.",
   },
