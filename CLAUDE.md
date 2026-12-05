@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Contexto para agentes que forem continuar este projeto. Leia também `docs/CONTEXTO.md` (visão completa, projetos mostrados e roadmap).
+Contexto para agentes que forem continuar este projeto. Leia também `docs/CONTEXTO.md` (visão completa e projetos mostrados) e `docs/PLANO.md` (deploy, pendências e próximas ideias).
 
 ## O que é
 
