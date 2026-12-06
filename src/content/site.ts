@@ -106,7 +106,7 @@ export const projetos: Projeto[] = [
     texto:
       "Jogo de cartas estilo Reigns num reino medieval. O motor de regras é um pacote Dart puro, testável isolado, e cerca de 278 cartas vivem como dados declarativos. Um teste automático quebra o build se uma carta cita algo que a partida não viveu.",
     stack: ["Flutter", "Dart", "Flame"],
-    link: "https://dragons-playtest.pages.dev",
+    link: "https://dragons.ideraldo.com",
     img: "/shots/dragons.jpg",
     video: "/shots/dragons.mp4",
     forma: "cartas",
