@@ -21,6 +21,8 @@ npm run lint
 ## Onde as coisas estão
 
 - `src/content/site.ts` — todo o texto editável: `casos` (entregas nas empresas), `projetos` (projetos pessoais, com `forma`, `resultado`, `img` e `link`), `carreira`, `contato`. Mexa aqui para mudar conteúdo, não nos componentes.
+- `src/content/site.en.ts`: a versão em inglês (rota `/en`), com a mesma forma (`Conteudo`) de `site.ts`. Os textos fixos da página (hero, nav, rótulos de acessibilidade) ficam em `textos` dentro de cada arquivo.
+- `src/components/Home.tsx`: a página inteira, recebendo o conteúdo do idioma. `src/app/(pt)/` e `src/app/(en)/en/` são dois root layouts (por causa do `<html lang>`), ambos usando `src/components/Documento.tsx`; o 404 vem de `src/app/global-not-found.tsx`. As imagens de compartilhamento ficam em `public/`.
 - `src/components/Scene.tsx` — a nuvem de pontos 3D fixa atrás do conteúdo (canvas 2D puro, sem bibliotecas). Cada seção com `data-forma` define uma forma (`esfera`, `codigo`, `robo`, `barras` com moeda, `cartas`, `folha`, `envelope`; as de texto usam o amostrador `glifo`); a rolagem desmonta e remonta os pontos entre formas, e o mouse gira o objeto e afasta os pontos. Para criar uma forma nova, adicione um gerador que devolve N pontos em [-1, 1] e registre em `GERADORES`.
 - `src/components/ui.tsx` — toggle de tema e botão de copiar e-mail.
 - `src/app/globals.css` — tokens (escuro é o padrão; claro via `data-theme="light"`) e todo o layout.

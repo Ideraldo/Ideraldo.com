@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { Lua, Sol } from "./icons";
 
-export function ThemeToggle() {
+type RotulosTema = { usarClaro: string; usarEscuro: string; claro: string; escuro: string };
+
+export function ThemeToggle({ rotulos }: { rotulos: RotulosTema }) {
   const [tema, setTema] = useState<"light" | "dark" | null>(null);
 
   useEffect(() => {
@@ -22,15 +24,17 @@ export function ThemeToggle() {
     <button
       className="theme-toggle"
       onClick={trocar}
-      aria-label={tema === "dark" ? "Usar tema claro" : "Usar tema escuro"}
-      title={tema === "dark" ? "Tema claro" : "Tema escuro"}
+      aria-label={tema === "dark" ? rotulos.usarClaro : rotulos.usarEscuro}
+      title={tema === "dark" ? rotulos.claro : rotulos.escuro}
     >
       {tema === "dark" ? <Sol /> : <Lua />}
     </button>
   );
 }
 
-export function CopyEmail({ email }: { email: string }) {
+type RotulosEmail = { email: string; copiar: string; copiado: string };
+
+export function CopyEmail({ email, rotulos }: { email: string; rotulos: RotulosEmail }) {
   const [copiado, setCopiado] = useState(false);
 
   const copiar = async () => {
@@ -52,9 +56,9 @@ export function CopyEmail({ email }: { email: string }) {
 
   return (
     <div className="contact-row">
-      <span className="contact-label">E-mail</span>
+      <span className="contact-label">{rotulos.email}</span>
       <span id="email-text" className="contact-value select-all">{email}</span>
-      <button className="btn btn-small" onClick={copiar}>{copiado ? "Copiado" : "Copiar"}</button>
+      <button className="btn btn-small" onClick={copiar}>{copiado ? rotulos.copiado : rotulos.copiar}</button>
     </div>
   );
 }

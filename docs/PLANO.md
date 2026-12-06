@@ -19,13 +19,13 @@ Coisas pequenas que fazem diferença quando o link for para recrutador ou Linked
 - [ ] **Favicon próprio.** Ainda é o ícone padrão do Next.js.
 - [ ] **Página 404** no visual do site.
 - [ ] **Currículo em PDF** para baixar (PT e EN), com botão no hero e no contato.
-- [ ] **Versão em inglês** (`/en`), já que o alvo inclui vagas internacionais.
+- [x] **Versão em inglês** (`/en`): dois root layouts com route groups, conteúdo em `src/content/site.en.ts`, seletor PT/EN no menu.
 - [ ] Conferir o site no celular de verdade (desempenho da cena de pontos).
 
 ## 3. Conteúdo que falta
 
 - [x] Retrato do Ideraldo em pontos no hero, no lugar da esfera (depende de uma foto de frente, fundo simples).
-- [ ] Vídeos reais gravados da tela para Dragons e RuiFinance (hoje são sequências de capturas). Salvar em `public/shots/<projeto>.mp4`.
+- [x] Vídeos refeitos em 1280x800 (06/12): RuiFinance e Desde Quinta pelas demos com dados fictícios, Estuda10 (antes só imagem) e Dragons. Capturados em pedaços com a página ampliada 1,6x e montados com ffmpeg.
 - [ ] Ideraldinho: vídeo e link quando o projeto estiver pronto.
 - [ ] Decidir se os clientes aparecem pelo nome (Best Western, HarbourVest) ou seguem genéricos.
 

@@ -120,9 +120,9 @@ export const projetos: Projeto[] = [
     nome: "Desde Quinta",
     estado: "no ar",
     texto:
-      "App da banda que eu e meus amigos tocamos. Mostra o repertório com a porcentagem de domínio de cada integrante, a agenda de ensaios e shows, presença e um modo palco. HTML puro, sem build, com Firebase Firestore e login anônimo: quem tem o link já entra.",
+      "App da banda que eu e meus amigos tocamos. Mostra o repertório com a porcentagem de domínio de cada integrante, a agenda de ensaios e shows, presença e um modo palco. HTML puro com Firebase: a banda entra por um link secreto, sem conta, e regras do Firestore testadas decidem quem lê e escreve. Quem visita vê uma demonstração com dados fictícios.",
     stack: ["HTML", "JavaScript", "Firebase"],
-    link: "https://banda.ideraldo.com",
+    link: "https://banda.ideraldo.com/?demo",
     img: "/shots/desdequinta.jpg",
     video: "/shots/desdequinta.mp4",
     forma: "nota",
@@ -137,6 +137,7 @@ export const projetos: Projeto[] = [
     stack: ["React", "Supabase", "pgvector", "Gemini", "Stripe"],
     link: "https://estuda10.com.br",
     img: "/shots/estuda10.jpg",
+    video: "/shots/estuda10.mp4",
     forma: "folha",
     resultado: "No ar, com cadastro, planos pagos e teste grátis.",
     notas: ["no ar", "RAG sobre PDFs", "planos pagos"],
@@ -167,3 +168,89 @@ export const carreira: Cargo[] = [
     texto: "Alocado numa gestora de investimentos dos EUA. Entrei como estagiário e fui efetivado em dez meses.",
   },
 ];
+
+// Textos fixos da página (hero, seções, rótulos e textos de acessibilidade), por idioma.
+export type Textos = {
+  lang: "pt-BR" | "en";
+  pularConteudo: string;
+  navRotulo: string;
+  nav: { carreira: string; projetos: string; contato: string };
+  // Link para a outra versão do site, no nav.
+  outroIdioma: { href: string; hreflang: string; lang: string; sigla: string; rotulo: string };
+  tema: { usarClaro: string; usarEscuro: string; claro: string; escuro: string };
+  hero: {
+    notasRotulo: string;
+    notas: string[];
+    papel: string;
+    lede: string;
+    verProjetos: string;
+    falarComigo: string;
+  };
+  carreira: {
+    titulo: string;
+    texto: string;
+    entregas: string;
+    stack: { rotulo: string; itens: string }[];
+  };
+  projetos: {
+    notasRotulo: (nome: string) => string;
+    abrir: string;
+    shot: { demonstracao: (nome: string) => string; tela: (nome: string) => string; abrir: (nome: string) => string; pausar: string; tocar: string };
+  };
+  contato: { titulo: string; email: string; copiar: string; copiado: string };
+  rodape: string;
+};
+
+export type Conteudo = {
+  textos: Textos;
+  casos: Caso[];
+  projetos: Projeto[];
+  carreira: Cargo[];
+  contato: typeof contato;
+};
+
+const textos: Textos = {
+  lang: "pt-BR",
+  pularConteudo: "Pular para o conteúdo",
+  navRotulo: "Seções",
+  nav: { carreira: "Carreira", projetos: "Projetos", contato: "Contato" },
+  outroIdioma: { href: "/en/", hreflang: "en", lang: "en", sigla: "EN", rotulo: "English version" },
+  tema: { usarClaro: "Usar tema claro", usarEscuro: "Usar tema escuro", claro: "Tema claro", escuro: "Tema escuro" },
+  hero: {
+    notasRotulo: "Resumo",
+    notas: ["São Paulo", "5 anos de backend", "hoje no Itaú Unibanco"],
+    papel: "Engenheiro de software com IA aplicada",
+    lede:
+      "Backend para uma gestora de investimentos dos EUA, uma rede global de hotéis e, hoje, o maior banco da América Latina. Fora do trabalho, construo produtos próprios com IA, do protótipo ao site no ar.",
+    verProjetos: "Ver projetos",
+    falarComigo: "Falar comigo",
+  },
+  carreira: {
+    titulo: "Cinco anos de backend em produção",
+    texto:
+      "Bacharel em Sistemas de Informação e pós-graduado em Inteligência Artificial pela FIAP. Na graduação, fiz iniciação científica no Garage Lab, no backend da primeira ferramenta brasileira de Breach and Attack Simulation. Inglês avançado.",
+    entregas: "O que entreguei nas empresas",
+    stack: [
+      { rotulo: "Linguagens", itens: "C# e .NET, TypeScript e Node.js, Python, SQL" },
+      { rotulo: "Backend", itens: "REST, GraphQL, NestJS, Redis, Service Bus, RabbitMQ" },
+      { rotulo: "Cloud", itens: "AWS (ECS, EKS), Azure, CI/CD, Datadog" },
+      { rotulo: "Front", itens: "Angular, React, Next.js" },
+      { rotulo: "IA", itens: "RAG, LLMs, agentes, Claude Code, Spec-Driven Development" },
+    ],
+  },
+  projetos: {
+    notasRotulo: (nome) => `Sobre o ${nome}`,
+    abrir: "Abrir",
+    shot: {
+      demonstracao: (nome) => `Demonstração do ${nome}`,
+      tela: (nome) => `Tela do ${nome}`,
+      abrir: (nome) => `Abrir ${nome}`,
+      pausar: "Pausar demonstração",
+      tocar: "Tocar demonstração",
+    },
+  },
+  contato: { titulo: "Tem um sistema para construir? Vamos conversar.", email: "E-mail", copiar: "Copiar", copiado: "Copiado" },
+  rodape: "Feito do zero em São Paulo",
+};
+
+export const pt: Conteudo = { textos, casos, projetos, carreira, contato };
