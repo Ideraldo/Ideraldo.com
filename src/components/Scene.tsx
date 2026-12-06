@@ -257,7 +257,7 @@ export default function Scene() {
       const largo = w >= 960;
       const ox = largo ? w * 0.73 : w * 0.5, oy = h * 0.5;
       const escala = Math.min(largo ? w * 0.4 : w * 0.8, h * 0.72) * 0.46;
-      const base = largo ? 1 : 0.34;
+      const base = largo ? 1 : 0.26;
 
       ctx.clearRect(0, 0, w, h);
       for (let c = 0; c < 3; c++) {
