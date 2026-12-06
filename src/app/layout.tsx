@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     type: "website",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 // Aplica o tema salvo antes da primeira pintura, para não piscar.
@@ -35,6 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <a className="skip" href="#conteudo">Pular para o conteúdo</a>
         {children}
+        <Analytics />
       </body>
     </html>
   );

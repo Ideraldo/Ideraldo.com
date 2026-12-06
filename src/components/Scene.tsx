@@ -248,7 +248,9 @@ export default function Scene() {
     // Brilho por ponto do retrato (0 a 1), no mesmo índice dos pontos.
     let brilhoRet = new Float32Array(N).fill(0.5);
     let vivo = true;
-    fetch("/retrato.bin")
+    // ?retrato=2 no endereço mostra a segunda opção de foto, para comparar as duas.
+    const qual = new URLSearchParams(window.location.search).get("retrato");
+    fetch(qual === "2" ? "/retrato-2.bin" : "/retrato.bin")
       .then((r) => (r.ok ? r.arrayBuffer() : null))
       .then((buf) => {
         if (!vivo || !buf) return;
