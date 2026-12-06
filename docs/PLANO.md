@@ -15,7 +15,7 @@ Registro do que foi feito, caso precise refazer:
 
 Coisas pequenas que fazem diferença quando o link for para recrutador ou LinkedIn:
 
-- [ ] **Imagem de compartilhamento (Open Graph).** Hoje o link colado no LinkedIn ou no WhatsApp aparece sem imagem. Fazer uma de 1200×630 com o nome, o título e um dos objetos de pontos.
+- [x] **Imagem de compartilhamento (Open Graph).** Feita com o retrato em pontos (`src/app/opengraph-image.jpg`). Hoje o link colado no LinkedIn ou no WhatsApp aparece sem imagem. Fazer uma de 1200×630 com o nome, o título e um dos objetos de pontos.
 - [ ] **Favicon próprio.** Ainda é o ícone padrão do Next.js.
 - [ ] **Página 404** no visual do site.
 - [ ] **Currículo em PDF** para baixar (PT e EN), com botão no hero e no contato.
@@ -59,9 +59,11 @@ Correções de design e fluidez:
 - [x] Limitar o giro da forma para ela nunca ficar de perfil.
 - [x] Pausar vídeos fora da tela e respeitar `prefers-reduced-motion`.
 - [x] Vídeo do Desde Quinta com apelidos e médias reais: Ideraldo confirmou que pode manter.
-- [ ] `banda.ideraldo.com` (CNAME na Hostinger + domínio na Netlify) e trocar o link.
-- [ ] Analytics simples (Vercel Analytics).
+- [x] `banda.ideraldo.com`: CNAME `banda -> desdequinta.netlify.app` na Hostinger e domínio adicionado na Netlify (06/12).
+- [x] Vercel Web Analytics ligado (plano Hobby) e componente no layout.
 
 Fora do visual, a ideia maior que ficou do começo do projeto: **"Pergunte ao Ideraldo"**, um chat com RAG sobre a carreira e os projetos, numa API própria. Só vale depois do site no ar e com feedback.
 
 Também feito em 06/12: sem rótulos acima dos títulos nem números de seção ("Projeto 01"), ícones em SVG no lugar de símbolos Unicode, alvos de toque de 44px, e-mail sem quebra no celular, forma desenhada numa faixa própria no topo de cada seção no celular, preview clicável com botão de pausa e respeito a "reduzir movimento", posições das seções lidas só ao rolar.
+
+Retrato do hero: duas opções. `public/retrato.bin` (sorrindo, padrão) e `public/retrato-2.bin` (sério); abrir com `?retrato=2` para comparar.

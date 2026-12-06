@@ -122,7 +122,7 @@ export const projetos: Projeto[] = [
     texto:
       "App da banda que eu e meus amigos tocamos. Mostra o repertório com a porcentagem de domínio de cada integrante, a agenda de ensaios e shows, presença e um modo palco. HTML puro, sem build, com Firebase Firestore e login anônimo: quem tem o link já entra.",
     stack: ["HTML", "JavaScript", "Firebase"],
-    link: "https://desdequinta.netlify.app",
+    link: "https://banda.ideraldo.com",
     img: "/shots/desdequinta.jpg",
     video: "/shots/desdequinta.mp4",
     forma: "nota",
