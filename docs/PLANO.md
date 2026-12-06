@@ -2,19 +2,14 @@
 
 Estado em 05/12/2026: o código está no GitHub (`Ideraldo/Ideraldo.com`, branch `main`), mas o site ainda não está no ar. O domínio `ideraldo.com` está registrado na Hostinger e mostra a página de domínio estacionado.
 
-## 1. Publicar (Vercel + domínio da Hostinger)
+## 1. Publicar (feito em 05/12/2026)
 
-O Ideraldo já usa a Vercel no RuiFinance (`financas.ideraldo.com`), então é o mesmo processo.
+O site está no ar em `ideraldo-com.vercel.app`, pelo projeto `ideraldo-com` da Vercel, ligado a `Ideraldo/Ideraldo.com`. Todo push no `main` publica sozinho.
 
-1. Vercel: **Add New → Project**, importar `Ideraldo/Ideraldo.com`. O Next.js é detectado sozinho; não mudar build nem output (o projeto usa `output: "export"`).
-2. Conferir o primeiro deploy na URL `*.vercel.app` que a Vercel gerar.
-3. No projeto, **Settings → Domains**: adicionar `ideraldo.com` e `www.ideraldo.com`.
-4. Hostinger, **Domínios → ideraldo.com → DNS**: criar exatamente os registros que a Vercel mostrar (em geral um A para a raiz e um CNAME para `www`). Se houver um registro A do estacionamento, substituir em vez de somar. Não mexer nos registros de `financas` e `banda`.
-5. Esperar a propagação e conferir que `https://ideraldo.com` abre o site com HTTPS.
-
-Depois disso, todo `git push` no `main` publica sozinho.
-
-Alternativa sem Vercel: rodar `npm run build` e enviar a pasta `out/` para a hospedagem da Hostinger. Exige reenviar a cada mudança.
+Registro do que foi feito, caso precise refazer:
+- A Vercel tinha pego o repositório errado (`Ideraldo/Ideraldo`, o do README do perfil). Criado o projeto certo a partir de `Ideraldo/Ideraldo.com` e apagado o errado.
+- O primeiro build falhou porque a Vercel bloqueia o Next.js por uma falha de segurança (CVE-2025-66478). Atualizado para o Next.js 15.5.29; o deploy seguinte ficou Ready.
+- Domínio: `ideraldo.com` e `www.ideraldo.com` adicionados ao projeto. DNS na Hostinger: `A @ -> 216.198.79.1`, `CNAME www -> 2f5ec7045080025c.vercel-dns-017.com`, e removido o `A @` antigo do estacionamento (167.172.218.68). Os registros de `financas`, `viagens` e `sharkk` foram mantidos. Falta a propagação (de 15 minutos a algumas horas) para `ideraldo.com` abrir o site.
 
 ## 2. Antes de divulgar o link
 
