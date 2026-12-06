@@ -278,11 +278,11 @@ export default function Scene() {
     let vivo = true;
     // Padrão: retrato sorrindo só de frente (o preferido). ?retrato=3d mostra a versão com laterais e nuca
     // e ?retrato=2 a foto séria, para comparar.
-    // Opções em teste para o Ideraldo escolher: ?retrato=suave|contorno|linhas|3d|2 e ?calmo=1
+    // Opções em teste para o Ideraldo escolher: ?retrato=suave|contorno|linhas|uniforme|uniforme2|3d|2 e ?calmo=1
     // (retrato 20% menor, quase sem balanço sozinho e giro pela metade).
     const busca = new URLSearchParams(window.location.search);
     const qual = busca.get("retrato");
-    const arquivo = qual && ["2", "3d", "suave", "contorno", "linhas"].includes(qual) ? `/retrato-${qual}.bin` : "/retrato.bin";
+    const arquivo = qual && ["2", "3d", "suave", "contorno", "linhas", "uniforme", "uniforme2"].includes(qual) ? `/retrato-${qual}.bin` : "/retrato.bin";
     fetch(arquivo)
       .then((r) => (r.ok ? r.arrayBuffer() : null))
       .then((buf) => {
