@@ -185,6 +185,7 @@ export type Textos = {
     lede: string;
     verProjetos: string;
     falarComigo: string;
+    movimento: string;
   };
   carreira: {
     titulo: string;
@@ -224,6 +225,7 @@ const textos: Textos = {
       "Backend para uma gestora de investimentos dos EUA, uma rede global de hotéis e, hoje, o maior banco da América Latina. Fora do trabalho, construo produtos próprios com IA, do protótipo ao site no ar.",
     verProjetos: "Ver projetos",
     falarComigo: "Falar comigo",
+    movimento: "girar com o celular",
   },
   carreira: {
     titulo: "Cinco anos de backend em produção",

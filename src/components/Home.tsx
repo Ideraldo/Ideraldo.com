@@ -1,7 +1,7 @@
 import Scene from "@/components/Scene";
 import Shot from "@/components/Shot";
 import { Seta } from "@/components/icons";
-import { CopyEmail, ThemeToggle } from "@/components/ui";
+import { CopyEmail, LiberarMovimento, ThemeToggle } from "@/components/ui";
 import type { Conteudo } from "@/content/site";
 
 const d = (n: number) => ({ "--d": n }) as React.CSSProperties;
@@ -60,6 +60,7 @@ export default function Home({ conteudo }: { conteudo: Conteudo }) {
                 <a className="btn btn-primary" href="#projetos">{t.hero.verProjetos}</a>
                 <a className="btn" href="#contato">{t.hero.falarComigo}</a>
               </div>
+              <LiberarMovimento rotulo={t.hero.movimento} />
             </div>
           </div>
         </section>

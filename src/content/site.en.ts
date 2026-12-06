@@ -153,6 +153,7 @@ const textos: Textos = {
       "Backend for a US investment firm, a global hotel chain and, today, the largest bank in Latin America. Outside work, I build my own AI products, from prototype to live site.",
     verProjetos: "See projects",
     falarComigo: "Get in touch",
+    movimento: "tilt your phone to turn",
   },
   carreira: {
     titulo: "Five years of backend in production",

@@ -152,6 +152,10 @@ h1 { grid-area: titulo; font-weight: 600; font-size: clamp(56px, 7vw, 96px); lin
 .hero-legenda { grid-area: legenda; align-self: end; display: grid; gap: 20px; max-width: 38ch; }
 .lede { color: var(--muted); font-size: 16px; line-height: 1.55; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+/* Só no iPhone: libera girar o retrato inclinando o aparelho. */
+.movimento { margin-top: 14px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--muted);
+  font: 500 12.5px/1 var(--font-mono); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.movimento:hover { color: var(--ink); }
 
 /* Títulos e projetos */
 h2 { font-weight: 600; font-size: clamp(40px, 5.4vw, 76px); line-height: 0.98; letter-spacing: -0.035em; }

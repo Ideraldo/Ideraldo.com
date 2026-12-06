@@ -354,6 +354,26 @@ export default function Scene() {
       window.addEventListener("pointermove", onMove, { passive: true });
       document.addEventListener("pointerleave", onLeave);
     }
+    // No celular, inclinar o aparelho gira o objeto, como o mouse faz no computador.
+    // O "neutro" é como a pessoa segura o celular, e ele acompanha devagar a postura dela,
+    // então deitar no sofá não deixa a cabeça presa virada.
+    let neutroG: number | null = null, neutroB = 0;
+    const onOrient = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null || reduce) return;
+      // Em paisagem, o eixo esquerda/direita do aparelho passa a ser o beta.
+      const ang = screen.orientation?.angle ?? 0;
+      const s = ang === 270 ? -1 : 1;
+      let g = ang === 90 || ang === 270 ? e.beta * s : e.gamma;
+      let b = ang === 90 || ang === 270 ? -e.gamma * s : e.beta;
+      if (neutroG === null) { neutroG = g; neutroB = b; }
+      neutroG += (g - neutroG) * 0.004; neutroB += (b - neutroB) * 0.004;
+      g -= neutroG; b -= neutroB;
+      const lim = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+      // 30 graus de inclinação levam ao giro máximo.
+      alvoYaw = lim(g / 30, 1) * 0.7;
+      alvoPitch = lim(b / 30, 1) * 0.35;
+    };
+    if (toque) window.addEventListener("deviceorientation", onOrient);
 
     const smooth = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
@@ -462,6 +482,7 @@ export default function Scene() {
       window.removeEventListener("scroll", marcar);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("deviceorientation", onOrient);
       document.removeEventListener("pointerleave", onLeave);
     };
   }, []);

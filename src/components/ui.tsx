@@ -62,3 +62,42 @@ export function CopyEmail({ email, rotulos }: { email: string; rotulos: RotulosE
     </div>
   );
 }
+
+// No iPhone, o Safari só entrega a inclinação do aparelho depois de um toque de permissão.
+// O botão só aparece quando nenhuma leitura chega sem o toque; no Android não aparece.
+type PedirPermissao = { requestPermission?: () => Promise<"granted" | "denied"> };
+
+export function LiberarMovimento({ rotulo }: { rotulo: string }) {
+  const [mostrar, setMostrar] = useState(false);
+
+  useEffect(() => {
+    const D = (window as unknown as { DeviceOrientationEvent?: PedirPermissao }).DeviceOrientationEvent;
+    const toque = window.matchMedia("(pointer: coarse)").matches;
+    const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let dado = false;
+    try { dado = sessionStorage.getItem("movimento") === "1"; } catch {}
+    if (!toque || reduz || typeof D?.requestPermission !== "function") return;
+    if (dado) { D.requestPermission().catch(() => {}); return; }
+    // Onde o sensor já manda leituras sem pedir (Android), o botão não aparece.
+    let chegou = false;
+    const ouvir = (e: DeviceOrientationEvent) => { if (e.gamma != null) chegou = true; };
+    window.addEventListener("deviceorientation", ouvir);
+    const tempo = window.setTimeout(() => { if (!chegou) setMostrar(true); }, 1200);
+    return () => { window.clearTimeout(tempo); window.removeEventListener("deviceorientation", ouvir); };
+  }, []);
+
+  if (!mostrar) return null;
+  const liberar = async () => {
+    const D = (window as unknown as { DeviceOrientationEvent?: PedirPermissao }).DeviceOrientationEvent;
+    try {
+      const r = await D?.requestPermission?.();
+      if (r === "granted") { try { sessionStorage.setItem("movimento", "1"); } catch {} }
+    } catch {}
+    setMostrar(false);
+  };
+  return (
+    <button type="button" className="movimento" onClick={liberar}>
+      {rotulo}
+    </button>
+  );
+}
