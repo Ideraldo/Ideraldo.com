@@ -66,4 +66,4 @@ Fora do visual, a ideia maior que ficou do começo do projeto: **"Pergunte ao Id
 
 Também feito em 06/12: sem rótulos acima dos títulos nem números de seção ("Projeto 01"), ícones em SVG no lugar de símbolos Unicode, alvos de toque de 44px, e-mail sem quebra no celular, forma desenhada numa faixa própria no topo de cada seção no celular, preview clicável com botão de pausa e respeito a "reduzir movimento", posições das seções lidas só ao rolar.
 
-Retrato do hero: duas opções. `public/retrato.bin` (sorrindo, padrão) e `public/retrato-2.bin` (sério); abrir com `?retrato=2` para comparar.
+Retrato do hero: padrão é `public/retrato-3d.bin` (sorrindo, com laterais e nuca construídas e normais para esconder os pontos de trás; 8 bytes por ponto, scripts em `/home/claude/portrait/out3d/scripts`). `public/retrato.bin` é a versão só de frente, guardada. `?retrato=2` mostra a foto séria (`public/retrato-2.bin`).

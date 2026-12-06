@@ -215,6 +215,26 @@ function decodificarRetrato(buf: ArrayBuffer): Float32Array {
   }
   return out;
 }
+// Retrato 3D (public/retrato-3d.bin): frente, laterais e nuca, com normais. 8 bytes por ponto,
+// dois uint32 little-endian: A = x (11) | y (11) << 11 | zAlto (6) << 22 | brilho (4) << 28 e
+// B = nx (8) | ny (8) << 8 | nz (8) << 16 | zBaixo (8) << 24. z tem 14 bits e faixa maior,
+// para caber a nuca. Devolve 7 floats por ponto: x, y, z, brilho, nx, ny, nz.
+const R3Z0 = -0.65, R3Z1 = 0.55;
+function decodificarRetrato3d(buf: ArrayBuffer): Float32Array {
+  const dv = new DataView(buf), total = Math.floor(buf.byteLength / 8), out = new Float32Array(total * 7);
+  for (let i = 0; i < total; i++) {
+    const a = dv.getUint32(i * 8, true), b = dv.getUint32(i * 8 + 4, true), o = i * 7;
+    out[o] = ((a & 2047) / 2047) * 2 * RXY - RXY;
+    out[o + 1] = (((a >>> 11) & 2047) / 2047) * 2 * RXY - RXY;
+    out[o + 2] = (((((a >>> 22) & 63) << 8) | (b >>> 24)) / 16383) * (R3Z1 - R3Z0) + R3Z0;
+    out[o + 3] = (a >>> 28) / 15;
+    out[o + 4] = ((b & 255) / 255) * 2 - 1;
+    out[o + 5] = (((b >>> 8) & 255) / 255) * 2 - 1;
+    out[o + 6] = (((b >>> 16) & 255) / 255) * 2 - 1;
+  }
+  return out;
+}
+
 // Sem dados (ainda carregando ou falhou), o retrato nasce como esfera.
 function retrato(n: number, base: Float32Array | null = null): P3[] {
   if (!base || base.length < 4) return esfera(n);
@@ -237,7 +257,9 @@ export default function Scene() {
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const toque = window.matchMedia("(pointer: coarse)").matches;
-    const N = window.innerWidth < 720 ? 3600 : 6200;
+    // O retrato 3D gasta cerca de um quarto dos pontos na nuca e nas laterais,
+    // então há mais pontos para a frente continuar tão densa quanto antes.
+    const N = window.innerWidth < 720 ? 4400 : 8000;
 
     const formas = {} as Record<Forma, P3[]>;
     (Object.keys(GERADORES) as Forma[]).forEach((f) => (formas[f] = GERADORES[f](N)));
@@ -247,16 +269,34 @@ export default function Scene() {
       .catch(() => {});
     // Brilho por ponto do retrato (0 a 1), no mesmo índice dos pontos.
     let brilhoRet = new Float32Array(N).fill(0.5);
+    // Normais do retrato 3D (nx, ny, nz por ponto). Com elas, os pontos virados para trás
+    // somem quando a cabeça gira, senão a nuca apareceria através do rosto.
+    let normRet: Float32Array | null = null;
     let vivo = true;
-    // ?retrato=2 no endereço mostra a segunda opção de foto, para comparar as duas.
+    // Padrão: retrato sorrindo com volume (frente, laterais e nuca).
+    // ?retrato=2 no endereço mostra a segunda opção de foto (só a frente), para comparar.
     const qual = new URLSearchParams(window.location.search).get("retrato");
-    fetch(qual === "2" ? "/retrato-2.bin" : "/retrato.bin")
+    const arquivo = qual === "2" ? "/retrato-2.bin" : "/retrato-3d.bin";
+    fetch(arquivo)
       .then((r) => (r.ok ? r.arrayBuffer() : null))
       .then((buf) => {
         if (!vivo || !buf) return;
-        const base = decodificarRetrato(buf), total = base.length / 4;
-        formas.retrato = retrato(N, base);
-        brilhoRet = new Float32Array(N).map((_, i) => base[(i % total) * 4 + 3]);
+        const tresD = arquivo === "/retrato-3d.bin";
+        const base = tresD ? decodificarRetrato3d(buf) : decodificarRetrato(buf);
+        const passo = tresD ? 7 : 4, total = base.length / passo;
+        formas.retrato = Array.from({ length: N }, (_, i) => {
+          const o = (i % total) * passo;
+          return [base[o], base[o + 1], base[o + 2]] as P3;
+        });
+        brilhoRet = new Float32Array(N).map((_, i) => base[(i % total) * passo + 3]);
+        if (tresD) {
+          const nr = new Float32Array(N * 3);
+          for (let i = 0; i < N; i++) {
+            const o = (i % total) * passo;
+            nr[i * 3] = base[o + 4]; nr[i * 3 + 1] = base[o + 5]; nr[i * 3 + 2] = base[o + 6];
+          }
+          normRet = nr;
+        }
       })
       .catch(() => {});
     // Com menos pontos (celular), cada ponto do retrato fica maior para o rosto não ficar ralo.
@@ -398,7 +438,16 @@ export default function Scene() {
         const fAlfa = 1 + wr * (1.2 * br - 0.6);
         const fTam = 1 + wr * ((0.6 + 0.9 * br) * ganho - 1);
         const s = tam[i] * p * (c === 2 ? 1.35 : 1) * fTam;
-        ctx.globalAlpha = Math.min(1, Math.max(0.04, (0.2 + (z2 + 1.2) * 0.38) * base * BRILHO[c] * fAlfa));
+        let alfa = Math.min(1, Math.max(0.04, (0.2 + (z2 + 1.2) * 0.38) * base * BRILHO[c] * fAlfa));
+        if (normRet && wr > 0) {
+          // Backface culling: a normal girada com a mesma rotação do ponto diz se ele olha para a câmera.
+          const nx = normRet[i * 3], ny = normRet[i * 3 + 1], nz = normRet[i * 3 + 2];
+          const nz2 = ny * sx + (-nx * sy + nz * cy) * cx;
+          const tc = Math.min(1, Math.max(0, (nz2 + 0.15) / 0.4));
+          alfa *= 1 - wr * (1 - tc * tc * (3 - 2 * tc));
+          if (alfa < 0.01) continue;
+        }
+        ctx.globalAlpha = alfa;
         ctx.fillRect(px - s / 2, py - s / 2, s, s);
       }
       ctx.globalAlpha = 1;
