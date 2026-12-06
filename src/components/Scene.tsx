@@ -274,14 +274,14 @@ export default function Scene() {
     let normRet: Float32Array | null = null;
     let vivo = true;
     // Padrão: retrato sorrindo com volume (frente, laterais e nuca).
-    // ?retrato=2 no endereço mostra a segunda opção de foto (só a frente), para comparar.
+    // ?retrato=2 mostra a segunda foto (só a frente) e ?retrato=anime a versão anime (com volume), para comparar.
     const qual = new URLSearchParams(window.location.search).get("retrato");
-    const arquivo = qual === "2" ? "/retrato-2.bin" : "/retrato-3d.bin";
+    const arquivo = qual === "2" ? "/retrato-2.bin" : qual === "anime" ? "/retrato-anime.bin" : "/retrato-3d.bin";
     fetch(arquivo)
       .then((r) => (r.ok ? r.arrayBuffer() : null))
       .then((buf) => {
         if (!vivo || !buf) return;
-        const tresD = arquivo === "/retrato-3d.bin";
+        const tresD = arquivo !== "/retrato-2.bin";
         const base = tresD ? decodificarRetrato3d(buf) : decodificarRetrato(buf);
         const passo = tresD ? 7 : 4, total = base.length / passo;
         formas.retrato = Array.from({ length: N }, (_, i) => {
