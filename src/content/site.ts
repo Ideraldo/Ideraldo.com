@@ -74,7 +74,7 @@ export type Projeto = {
   link?: string; // site no ar; o bloco só mostra o link quando ele existe
   img?: string; // captura de tela real, em public/shots
   video?: string; // vídeo curto de demonstração, em public/shots
-  forma: "folha" | "robo" | "barras" | "cartas"; // forma que a nuvem de pontos assume nesta seção
+  forma: "folha" | "robo" | "barras" | "cartas" | "nota"; // forma que a nuvem de pontos assume nesta seção
   resultado: string; // uma frase de resultado
 };
 
@@ -111,6 +111,18 @@ export const projetos: Projeto[] = [
     video: "/shots/dragons.mp4",
     forma: "cartas",
     resultado: "Playtest jogável no navegador.",
+  },
+  {
+    nome: "Desde Quinta",
+    estado: "no ar",
+    texto:
+      "App da banda que eu e meus amigos tocamos. Mostra o repertório com a porcentagem de domínio de cada integrante, a agenda de ensaios e shows, presença e um modo palco. HTML puro, sem build, com Firebase Firestore e login anônimo: quem tem o link já entra.",
+    stack: ["HTML", "JavaScript", "Firebase"],
+    link: "https://desdequinta.netlify.app",
+    img: "/shots/desdequinta.jpg",
+    video: "/shots/desdequinta.mp4",
+    forma: "nota",
+    resultado: "Em uso pela banda a cada ensaio.",
   },
   {
     nome: "Estuda10",

@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 // conforme a página rola, os pontos se desmontam e remontam na forma da próxima seção.
 // O mouse gira o objeto e afasta os pontos próximos do cursor. Canvas 2D puro, sem bibliotecas.
 
-type Forma = "esfera" | "codigo" | "folha" | "robo" | "barras" | "cartas" | "envelope";
+type Forma = "esfera" | "codigo" | "folha" | "robo" | "barras" | "cartas" | "envelope" | "nota";
 type P3 = [number, number, number];
 
 const rnd = (a = 1) => (Math.random() * 2 - 1) * a;
@@ -173,7 +173,33 @@ function cartas(n: number): P3[] {
   return out;
 }
 
-const GERADORES: Record<Forma, (n: number) => P3[]> = { esfera, codigo, folha, robo, barras, cartas, envelope };
+// Duas colcheias ligadas por uma barra: música/banda.
+function nota(n: number): P3[] {
+  const out: P3[] = [];
+  const heads: P3[] = [[-0.55, -0.45, 0], [0.33, -0.18, 0]]; // centros das cabeças
+  const sx = [heads[0][0] + 0.24, heads[1][0] + 0.24]; // haste no lado direito de cada cabeça
+  const topA = 0.56, topB = 0.82; // topo das hastes (onde a barra conecta)
+  const rx = 0.27, ry = 0.19, tilt = -0.5; // cabeça = elipse levemente inclinada
+  for (let i = 0; i < n; i++) {
+    const k = Math.random();
+    const z = i % 3 === 0 ? rnd(0.08) : (i % 2 ? 0.07 : -0.07);
+    if (k < 0.5) { // cabeças preenchidas
+      const h = heads[i % 2];
+      const a = Math.random() * 6.283, r = Math.sqrt(Math.random());
+      const px = Math.cos(a) * rx * r, py = Math.sin(a) * ry * r;
+      out.push([h[0] + px * Math.cos(tilt) - py * Math.sin(tilt), h[1] + px * Math.sin(tilt) + py * Math.cos(tilt), z]);
+    } else if (k < 0.8) { // hastes verticais
+      const s = i % 2, top = s ? topB : topA;
+      out.push([sx[s] + rnd(0.012), heads[s][1] + Math.random() * (top - heads[s][1]), z]);
+    } else { // barra dupla ligando os topos das hastes
+      const t = Math.random();
+      out.push([sx[0] + (sx[1] - sx[0]) * t, topA + (topB - topA) * t + (i % 2 ? 0 : -0.15) + rnd(0.02), z]);
+    }
+  }
+  return out;
+}
+
+const GERADORES: Record<Forma, (n: number) => P3[]> = { esfera, codigo, folha, robo, barras, cartas, envelope, nota };
 
 export default function Scene() {
   const ref = useRef<HTMLCanvasElement>(null);
