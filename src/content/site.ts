@@ -76,6 +76,7 @@ export type Projeto = {
   video?: string; // vídeo curto de demonstração, em public/shots
   forma: "folha" | "robo" | "barras" | "cartas" | "nota"; // forma que a nuvem de pontos assume nesta seção
   resultado: string; // uma frase de resultado
+  notas: string[]; // 3 anotações curtas presas em volta da forma (só fatos do próprio conteúdo)
 };
 
 export const projetos: Projeto[] = [
@@ -87,6 +88,7 @@ export const projetos: Projeto[] = [
     stack: ["Python", "faster-whisper", "Piper", "LLM"],
     forma: "robo",
     resultado: "Rodando no PC, a caminho do Raspberry Pi.",
+    notas: ["em construção", "ouve e fala no aparelho", "a caminho do Raspberry Pi"],
   },
   {
     nome: "RuiFinance",
@@ -99,6 +101,7 @@ export const projetos: Projeto[] = [
     video: "/shots/ruifinance.mp4",
     forma: "barras",
     resultado: "Em uso diário, com modo demo aberto para quem quiser testar.",
+    notas: ["no ar", "uso diário", "modo demo aberto"],
   },
   {
     nome: "Dragons",
@@ -111,6 +114,7 @@ export const projetos: Projeto[] = [
     video: "/shots/dragons.mp4",
     forma: "cartas",
     resultado: "Playtest jogável no navegador.",
+    notas: ["em construção", "278 cartas", "jogável no navegador"],
   },
   {
     nome: "Desde Quinta",
@@ -123,6 +127,7 @@ export const projetos: Projeto[] = [
     video: "/shots/desdequinta.mp4",
     forma: "nota",
     resultado: "Em uso pela banda a cada ensaio.",
+    notas: ["no ar", "5 integrantes", "21 músicas no repertório"],
   },
   {
     nome: "Estuda10",
@@ -134,6 +139,7 @@ export const projetos: Projeto[] = [
     img: "/shots/estuda10.jpg",
     forma: "folha",
     resultado: "No ar, com cadastro, planos pagos e teste grátis.",
+    notas: ["no ar", "RAG sobre PDFs", "planos pagos"],
   },
 ];
 

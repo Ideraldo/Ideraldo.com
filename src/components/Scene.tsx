@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 // conforme a página rola, os pontos se desmontam e remontam na forma da próxima seção.
 // O mouse gira o objeto e afasta os pontos próximos do cursor. Canvas 2D puro, sem bibliotecas.
 
-type Forma = "esfera" | "codigo" | "folha" | "robo" | "barras" | "cartas" | "envelope" | "nota";
+type Forma = "esfera" | "codigo" | "folha" | "robo" | "barras" | "cartas" | "envelope" | "nota" | "retrato";
 type P3 = [number, number, number];
 
 const rnd = (a = 1) => (Math.random() * 2 - 1) * a;
@@ -199,7 +199,33 @@ function nota(n: number): P3[] {
   return out;
 }
 
-const GERADORES: Record<Forma, (n: number) => P3[]> = { esfera, codigo, folha, robo, barras, cartas, envelope, nota };
+// Retrato do Ideraldo em pontos (hero). Os dados vêm de public/retrato.bin, gerados a partir de
+// uma foto recortada do fundo: 4 bytes por ponto, uint32 little-endian com
+// x (11 bits) | y (11 bits) << 11 | z (6 bits) << 22 | brilho (4 bits) << 28.
+// Os pontos vêm por ordem de importância, então os primeiros n já formam o retrato inteiro.
+const RXY = 1.12, RZ0 = -0.15, RZ1 = 0.55;
+function decodificarRetrato(buf: ArrayBuffer): Float32Array {
+  const dv = new DataView(buf), total = Math.floor(buf.byteLength / 4), out = new Float32Array(total * 4);
+  for (let i = 0; i < total; i++) {
+    const u = dv.getUint32(i * 4, true);
+    out[i * 4] = ((u & 2047) / 2047) * 2 * RXY - RXY;
+    out[i * 4 + 1] = (((u >>> 11) & 2047) / 2047) * 2 * RXY - RXY;
+    out[i * 4 + 2] = (((u >>> 22) & 63) / 63) * (RZ1 - RZ0) + RZ0;
+    out[i * 4 + 3] = (u >>> 28) / 15;
+  }
+  return out;
+}
+// Sem dados (ainda carregando ou falhou), o retrato nasce como esfera.
+function retrato(n: number, base: Float32Array | null = null): P3[] {
+  if (!base || base.length < 4) return esfera(n);
+  const total = base.length / 4;
+  return Array.from({ length: n }, (_, i) => {
+    const j = (i % total) * 4, d = i < total ? 0 : 0.008;
+    return [base[j] + rnd(d), base[j + 1] + rnd(d), base[j + 2] + rnd(d)] as P3;
+  });
+}
+
+const GERADORES: Record<Forma, (n: number) => P3[]> = { esfera, codigo, folha, robo, barras, cartas, envelope, nota, retrato };
 
 export default function Scene() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -211,7 +237,7 @@ export default function Scene() {
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const toque = window.matchMedia("(pointer: coarse)").matches;
-    const N = window.innerWidth < 720 ? 2600 : 6200;
+    const N = window.innerWidth < 720 ? 3600 : 6200;
 
     const formas = {} as Record<Forma, P3[]>;
     (Object.keys(GERADORES) as Forma[]).forEach((f) => (formas[f] = GERADORES[f](N)));
@@ -219,25 +245,57 @@ export default function Scene() {
     Promise.all([document.fonts.load('700 150px "JetBrains Mono"'), document.fonts.load('700 250px "Schibsted Grotesk"')])
       .then(() => { formas.codigo = codigo(N); formas.barras = barras(N); })
       .catch(() => {});
-    const disp: P3[] = Array.from({ length: N }, () => [rnd(1.7), rnd(1.7), rnd(1.7)]);
-    const tom = new Uint8Array(N).map(() => { const r = Math.random(); return r < 0.03 ? 2 : r < 0.2 ? 1 : 0; });
+    // Brilho por ponto do retrato (0 a 1), no mesmo índice dos pontos.
+    let brilhoRet = new Float32Array(N).fill(0.5);
+    let vivo = true;
+    fetch("/retrato.bin")
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((buf) => {
+        if (!vivo || !buf) return;
+        const base = decodificarRetrato(buf), total = base.length / 4;
+        formas.retrato = retrato(N, base);
+        brilhoRet = new Float32Array(N).map((_, i) => base[(i % total) * 4 + 3]);
+      })
+      .catch(() => {});
+    // Com menos pontos (celular), cada ponto do retrato fica maior para o rosto não ficar ralo.
+    const ganho = Math.min(1.05, Math.sqrt(9000 / N));
+    const disp: P3[] = Array.from({ length: N }, () => [rnd(1.25), rnd(1.25), rnd(1.25)]);
+    // Uma cor só. O "tom" de cada ponto vira só brilho: normal, apagado ou destaque.
+    const tom = new Uint8Array(N).map(() => { const r = Math.random(); return r < 0.04 ? 2 : r < 0.3 ? 1 : 0; });
+    const BRILHO = [1, 0.6, 1.5];
     const tam = new Float32Array(N).map(() => 0.7 + Math.random() * 0.9);
+    const fase = new Float32Array(N).map(() => Math.random() * 6.283);
 
     let w = 0, h = 0, raf = 0;
-    let cores = ["#fff", "#88f", "#fc0"];
-    const lerCores = () => {
-      const s = getComputedStyle(document.documentElement);
-      cores = [s.getPropertyValue("--ink").trim(), s.getPropertyValue("--accent").trim(), s.getPropertyValue("--packet").trim()];
-    };
+    let cor = "#fff";
+    const lerCores = () => { cor = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || cor; };
     lerCores();
     const mo = new MutationObserver(lerCores);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+    // Posições das seções (e das faixas do celular) só são lidas quando algo muda,
+    // não a cada quadro.
+    const secoes = Array.from(document.querySelectorAll<HTMLElement>("[data-forma]"));
+    let caixas: DOMRect[] = [], faixas: (DOMRect | null)[] = [], sujo = true;
+    const marcar = () => { sujo = true; };
+    const medir = () => {
+      caixas = secoes.map((el) => el.getBoundingClientRect());
+      faixas = secoes.map((el) => {
+        const r = el.querySelector(".band")?.getBoundingClientRect();
+        return r && r.height > 0 ? r : null;
+      });
+      sujo = false;
+    };
+    window.addEventListener("scroll", marcar, { passive: true });
+    const ro = new ResizeObserver(marcar);
+    ro.observe(document.body);
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth; h = window.innerHeight;
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sujo = true;
     };
     resize();
     window.addEventListener("resize", resize);
@@ -245,8 +303,9 @@ export default function Scene() {
     let mx = -9999, my = -9999, alvoYaw = 0, alvoPitch = 0, yaw = 0, pitch = 0;
     const onMove = (e: PointerEvent) => {
       mx = e.clientX; my = e.clientY;
-      alvoYaw = (e.clientX / w - 0.5) * 1.5;
-      alvoPitch = (e.clientY / h - 0.5) * 0.8;
+      // Giro curto: as formas planas (código, folha, envelope) nunca ficam de perfil.
+      alvoYaw = (e.clientX / w - 0.5) * 0.9;
+      alvoPitch = (e.clientY / h - 0.5) * 0.5;
     };
     const onLeave = () => { mx = my = -9999; };
     if (!toque) {
@@ -254,70 +313,102 @@ export default function Scene() {
       document.addEventListener("pointerleave", onLeave);
     }
 
-    const secoes = Array.from(document.querySelectorAll<HTMLElement>("[data-forma]"));
     const smooth = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+
+    // Onde e de que tamanho a forma de uma seção é desenhada.
+    // Desktop: à direita, ou no centro em seções com data-pos="centro" (o hero).
+    // Celular: dentro da faixa vazia (.band) no topo da seção, que rola junto com a página.
+    const lugar = (i: number, largo: boolean) => {
+      if (largo) {
+        return secoes[i]?.dataset.pos === "centro"
+          ? { ox: w * 0.5, oy: h * 0.53, esc: Math.min(w * 0.34, h * 0.45) }
+          : { ox: w * 0.73, oy: h * 0.5, esc: Math.min(w * 0.4, h * 0.72) * 0.46 };
+      }
+      const f = faixas[i];
+      return f
+        ? { ox: w * 0.5, oy: f.top + f.height / 2, esc: Math.min(w * 0.42, f.height * 0.46) }
+        : { ox: w * 0.5, oy: h * 0.5, esc: Math.min(w * 0.8, h * 0.72) * 0.46 };
+    };
 
     const frame = (t: number) => {
       raf = requestAnimationFrame(frame);
-      // Em qual par de seções a rolagem está, e quanto já avançou entre elas.
+      if (sujo) medir();
+      const largo = w >= 960;
+      // Cada seção segura sua forma enquanto o meio da tela está na parte central dela;
+      // só nas bordas (cerca de meia tela entre uma seção e a próxima) a forma morfa.
       const meio = h / 2;
-      // Cada seção "segura" sua forma enquanto o meio da tela está dentro dela; entre duas, morfa.
-      const faixa = secoes.map((el) => {
-        const r = el.getBoundingClientRect();
-        const pad = Math.min(h * 0.40, r.height / 2);
+      const faixa = caixas.map((r) => {
+        const pad = Math.min(h * 0.26, r.height / 2);
         return [r.top + pad, r.bottom - pad];
       });
       let a = 0, k = 0;
       for (let i = 0; i < faixa.length; i++) if (meio >= faixa[i][0]) a = i;
+      const b = Math.min(a + 1, secoes.length - 1);
       if (meio > faixa[a]?.[1] && faixa[a + 1]) {
         k = smooth((meio - faixa[a][1]) / Math.max(1, faixa[a + 1][0] - faixa[a][1]));
       }
       const A = formas[(secoes[a]?.dataset.forma as Forma) || "esfera"];
-      const B = formas[(secoes[Math.min(a + 1, secoes.length - 1)]?.dataset.forma as Forma) || "esfera"];
-      // Dispersão suave: sin² fica baixa nas pontas e só atinge o pico no meio
-      // da transição, então uma rolagem pequena quase não desmonta a forma.
+      const B = formas[(secoes[b]?.dataset.forma as Forma) || "esfera"];
+      // Dispersão suave: sin² fica baixa nas pontas e só atinge o pico no meio da transição.
       const e = Math.sin(Math.PI * k);
       const explode = e * e;
+      // Quanto do que está na tela é retrato (0 a 1): o brilho dele só vale quando montado.
+      const wr = ((secoes[a]?.dataset.forma === "retrato" ? 1 - k : 0) + (secoes[b]?.dataset.forma === "retrato" ? k : 0)) * (1 - explode);
+
+      const la = lugar(a, largo), lb = lugar(b, largo);
+      const ox = la.ox + (lb.ox - la.ox) * k, oy = la.oy + (lb.oy - la.oy) * k;
+      const escala = la.esc + (lb.esc - la.esc) * k;
+      // No celular a forma tem a faixa só dela, então pode aparecer inteira.
+      const base = largo || faixas[a] ? 1 : 0.26;
 
       yaw += (alvoYaw - yaw) * 0.06; pitch += (alvoPitch - pitch) * 0.06;
-      const ry = yaw + (reduce ? 0.5 : t * 0.00022), rx = pitch + 0.12;
+      // Oscila em vez de girar sem parar: a forma sempre fica de frente o bastante para ler.
+      const ry = yaw + (reduce ? 0.2 : Math.sin(t * 0.00035) * 0.35), rx = pitch + 0.1;
       const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
-
-      const largo = w >= 960;
-      const ox = largo ? w * 0.73 : w * 0.5, oy = h * 0.5;
-      const escala = Math.min(largo ? w * 0.4 : w * 0.8, h * 0.72) * 0.46;
-      const base = largo ? 1 : 0.26;
+      const tt = reduce ? 0 : t * 0.0011;
 
       ctx.clearRect(0, 0, w, h);
-      for (let c = 0; c < 3; c++) {
-        ctx.fillStyle = cores[c];
-        for (let i = 0; i < N; i++) {
-          if (tom[i] !== c) continue;
-          const pa = A[i], pb = B[i], d = disp[i];
-          const x0 = pa[0] + (pb[0] - pa[0]) * k + d[0] * explode;
-          const y0 = pa[1] + (pb[1] - pa[1]) * k + d[1] * explode;
-          const z0 = pa[2] + (pb[2] - pa[2]) * k + d[2] * explode;
-          const x1 = x0 * cy + z0 * sy, z1 = -x0 * sy + z0 * cy;
-          const y2 = y0 * cx - z1 * sx, z2 = y0 * sx + z1 * cx;
-          const p = 3.4 / (3.4 - z2);
-          let px = ox + x1 * escala * p, py = oy - y2 * escala * p;
-          const dx = px - mx, dy = py - my, dist2 = dx * dx + dy * dy;
-          if (dist2 < 14400) {
-            const dist = Math.sqrt(dist2) || 1, f = (1 - dist / 120) ** 2 * 42;
-            px += (dx / dist) * f; py += (dy / dist) * f;
-          }
-          const s = tam[i] * p * (c === 2 ? 1.5 : 1);
-          ctx.globalAlpha = Math.min(1, Math.max(0.08, (0.2 + (z2 + 1.2) * 0.38) * base * (c ? 1.25 : 1)));
-          ctx.fillRect(px - s / 2, py - s / 2, s, s);
+      ctx.fillStyle = cor;
+      for (let i = 0; i < N; i++) {
+        const pa = A[i], pb = B[i], d = disp[i];
+        let x0 = pa[0] + (pb[0] - pa[0]) * k + d[0] * explode;
+        let y0 = pa[1] + (pb[1] - pa[1]) * k + d[1] * explode;
+        const z0 = pa[2] + (pb[2] - pa[2]) * k + d[2] * explode;
+        // Dissolução viva: as bordas da forma respiram devagar, o miolo fica firme.
+        const r2 = x0 * x0 + y0 * y0;
+        if (r2 > 0.36) {
+          const amp = Math.min(0.05, (r2 - 0.36) * 0.06);
+          x0 += Math.sin(tt + fase[i]) * amp;
+          y0 += Math.cos(tt * 0.8 + fase[i]) * amp;
         }
+        const x1 = x0 * cy + z0 * sy, z1 = -x0 * sy + z0 * cy;
+        const y2 = y0 * cx - z1 * sx, z2 = y0 * sx + z1 * cx;
+        const p = 3.4 / (3.4 - z2);
+        let px = ox + x1 * escala * p, py = oy - y2 * escala * p;
+        if (py < -20 || py > h + 20) continue;
+        const dx = px - mx, dy = py - my, dist2 = dx * dx + dy * dy;
+        if (dist2 < 14400) {
+          const dist = Math.sqrt(dist2) || 1, f = (1 - dist / 120) ** 2 * 42;
+          px += (dx / dist) * f; py += (dy / dist) * f;
+        }
+        const c = wr > 0.5 ? 0 : tom[i];
+        const br = brilhoRet[i];
+        const fAlfa = 1 + wr * (1.2 * br - 0.6);
+        const fTam = 1 + wr * ((0.6 + 0.9 * br) * ganho - 1);
+        const s = tam[i] * p * (c === 2 ? 1.35 : 1) * fTam;
+        ctx.globalAlpha = Math.min(1, Math.max(0.04, (0.2 + (z2 + 1.2) * 0.38) * base * BRILHO[c] * fAlfa));
+        ctx.fillRect(px - s / 2, py - s / 2, s, s);
       }
       ctx.globalAlpha = 1;
     };
     raf = requestAnimationFrame(frame);
 
     return () => {
+      vivo = false;
       cancelAnimationFrame(raf);
       mo.disconnect();
+      ro.disconnect();
+      window.removeEventListener("scroll", marcar);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);

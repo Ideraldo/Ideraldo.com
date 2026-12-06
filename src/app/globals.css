@@ -1,6 +1,7 @@
 /* Direção: palco escuro com uma nuvem de pontos 3D que muda de forma a cada seção.
-   O texto ocupa a coluna esquerda; o objeto vive à direita (atrás do texto, apagado, no celular).
-   Cobalto como única cor de marca, amarelo só em alguns pontos. Cantos retos. */
+   Hero em formato de pôster (forma no centro, tipografia nos cantos); nas outras seções o texto
+   fica à esquerda e a forma à direita, com anotações curtas presas em volta dela.
+   Pontos de uma cor só; cobalto só nos marcadores e destaques. Cantos retos. */
 
 :root {
   --bg: #07080a;
@@ -10,7 +11,6 @@
   --line: #23272e;
   --accent: #7c8aff;
   --accent-ink: #07080a;
-  --packet: #ffd23f;
   --ok: #3ccb7f;
 
   --font-sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -27,26 +27,27 @@
   --line: #c6cbd3;
   --accent: #1f2de6;
   --accent-ink: #ffffff;
-  --packet: #c98a00;
   --ok: #138a4e;
   color-scheme: light;
 }
 @media (min-width: 900px) { :root { --gutter: 40px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; scrollbar-color: var(--line) var(--bg); }
 body {
-  margin: 0; background: var(--bg); color: var(--ink);
+  margin: 0; background: var(--bg); color: var(--ink); caret-color: var(--accent);
   font: 400 17px/1.6 var(--font-sans);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
-a { color: inherit; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+a { color: inherit; text-underline-offset: 0.2em; }
 img { max-width: 100%; height: auto; display: block; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 h1, h2, h3, h4 { text-wrap: balance; margin: 0; }
-p { margin: 0; }
+p { margin: 0; text-wrap: pretty; }
+svg { flex: none; }
 
-.skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--ink); color: var(--bg); padding: 10px 14px; font: 500 14px var(--font-mono); }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--ink); color: var(--bg); padding: 12px 14px; font: 500 14px var(--font-mono); }
 .skip:focus { top: 12px; }
 
 .scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
@@ -73,76 +74,106 @@ main, .footer { position: relative; z-index: 1; }
 .btn:active { transform: scale(0.98); }
 .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .btn-primary:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn-small { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.btn-small { min-height: 44px; padding: 0 14px; font-size: 13px; }
 
-/* Navegação */
+/* Navegação: alvos de toque com 44px de altura. */
 .nav {
   position: sticky; top: 0; z-index: 20;
-  background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
 .nav-inner { display: flex; align-items: center; gap: 28px; height: 60px; }
-.logo { font: 600 15px/1 var(--font-mono); text-decoration: none; }
+.logo { display: inline-flex; align-items: center; min-height: 44px; font: 600 15px/1 var(--font-mono); text-decoration: none; }
 .logo span { color: var(--accent); }
 .nav nav { display: flex; gap: 24px; margin-left: auto; }
-.nav nav a { font: 500 14px/1 var(--font-sans); color: var(--muted); text-decoration: none; padding: 8px 0; transition: color 160ms; }
+.nav nav a { display: inline-flex; align-items: center; min-height: 44px; font: 500 14px/1 var(--font-sans); color: var(--muted); text-decoration: none; transition: color 160ms; }
 .nav nav a:hover { color: var(--ink); }
 .theme-toggle {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px;
-  background: none; border: 1px solid var(--line); border-radius: 2px; color: var(--muted);
-  font: 500 12px/1 var(--font-mono); cursor: pointer;
+  display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  background: none; border: 1px solid var(--line); border-radius: 2px; color: var(--muted); cursor: pointer;
+  transition: color 160ms, border-color 160ms;
 }
 .theme-toggle:hover { color: var(--ink); border-color: var(--ink); }
-.theme-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; background: currentColor; }
-.theme-dot.is-dark { background: transparent; }
-@media (max-width: 640px) { .nav nav { gap: 16px; } .theme-label { display: none; } .nav-inner { gap: 14px; } .logo { font-size: 14px; } }
-@media (max-width: 400px) { .nav nav { gap: 12px; } .nav nav a { font-size: 12.5px; } .nav-inner { gap: 10px; } .theme-toggle { padding: 0 8px; } }
+@media (max-width: 640px) { .nav nav { gap: 16px; } .nav-inner { gap: 14px; } .logo { font-size: 14px; } }
+@media (max-width: 400px) { .nav nav { gap: 12px; } .nav nav a { font-size: 13px; } .nav-inner { gap: 10px; } }
 @media (max-width: 360px) { .logo span { display: none; } .nav nav { gap: 11px; } }
 
-/* Cada seção é um "palco": ocupa a tela para o objeto ter tempo de se formar. */
-.stage { min-height: 100svh; display: flex; align-items: center; padding-block: 96px; }
+/* Cada seção é um "palco": ocupa a tela para a forma ter tempo de se formar. */
+.stage { position: relative; min-height: 100svh; display: flex; align-items: center; padding-block: 96px; }
 .stage > .wrap { width: 100%; }
-/* No celular, as seções (menos o hero) encolhem para a altura do conteúdo e começam no topo,
-   em vez de ocupar a tela inteira com um vão de pontos acima do texto. */
-@media (max-width: 720px) {
-  .stage:not(.hero) { min-height: auto; align-items: flex-start; padding-block: clamp(64px, 14vw, 88px); }
-}
 
-.enter { animation: enter 700ms var(--ease-out) both; animation-delay: calc(var(--d, 0) * 80ms + 80ms); }
+.enter { animation: enter 700ms var(--ease-out) both; animation-delay: calc(var(--d, 0) * 90ms + 80ms); }
 @keyframes enter { from { opacity: 0; transform: translateY(12px); } }
 
-/* Hero */
-.hero { min-height: calc(100svh - 60px); }
-.eyebrow { display: flex; align-items: center; gap: 10px; font: 500 13px/1.4 var(--font-mono); color: var(--muted); }
-.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 18%, transparent); }
-h1 { font-weight: 600; font-size: clamp(56px, 8.4vw, 124px); line-height: 0.9; letter-spacing: -0.055em; }
-.role { font-size: clamp(22px, 2.5vw, 32px); line-height: 1.15; letter-spacing: -0.03em; color: var(--accent); font-weight: 500; }
-.lede { color: var(--muted); font-size: clamp(17px, 1.4vw, 19px); }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
-.hint { font: 400 12px/1 var(--font-mono); color: var(--muted); opacity: 0.7; margin-top: 12px; }
-@media (pointer: coarse) { .hint { display: none; } }
-@media (max-width: 480px) { .hero-actions .btn { flex: 1 1 100%; } }
+/* Faixa da forma no celular (vazia; o canvas desenha a forma dentro dela). */
+.band { display: none; }
 
-/* Projetos */
-.kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font: 500 12.5px/1 var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-.state { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); text-transform: none; letter-spacing: 0; }
-.state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.state.is-live { color: var(--ok); }
-h2 { font-weight: 600; font-size: clamp(40px, 5.4vw, 76px); line-height: 0.95; letter-spacing: -0.045em; }
+/* Anotações em volta da forma. No desktop ficam presas ao redor do centro da forma
+   (--cx, --cy) a uma distância proporcional ao raio dela (--r), igual ao Scene.tsx. */
+.notas { list-style: none; margin: 0; padding: 0; }
+.notas li {
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  font: 500 12px/1.4 var(--font-mono); letter-spacing: 0.02em; color: var(--muted);
+}
+.notas li::before { content: ""; width: 7px; height: 7px; background: var(--accent); flex: none; }
+.notas li:first-child { color: var(--ink); }
+@media (min-width: 960px) {
+  .notas { position: absolute; inset: 0; pointer-events: none; --cx: 73%; --cy: 50%; --r: min(18.4vw, 33.1vh); }
+  .notas li { position: absolute; }
+  /* Esquerda da forma, acima à direita e abaixo: nada passa da borda direita da tela. */
+  .notas li:nth-child(1) { left: calc(var(--cx) - var(--r) - 28px); top: calc(var(--cy) - var(--r) * 0.55); transform: translateX(-100%); }
+  .notas li:nth-child(2) { left: calc(var(--cx) + var(--r) * 0.2); top: calc(var(--cy) - var(--r) - 40px); }
+  .notas li:nth-child(3) { left: calc(var(--cx) - var(--r) * 0.55); top: calc(var(--cy) + var(--r) + 24px); }
+  /* No hero o raio é o do rosto, não o do busto inteiro. */
+  .hero .notas { --cx: 50%; --cy: 53%; --r: calc(min(34vw, 45vh) * 0.4); }
+  .hero .notas li:nth-child(2) { left: calc(var(--cx) + var(--r) + 28px); top: calc(var(--cy) - var(--r) * 0.15); }
+  .hero .notas li:nth-child(3) { left: calc(var(--cx) + var(--r) + 28px); top: calc(var(--cy) + var(--r) * 0.6); }
+}
+.stage { overflow-x: clip; }
+
+/* Hero em pôster */
+.hero { min-height: calc(100svh - 60px); padding-block: 40px; }
+.hero-grid {
+  position: relative; display: grid; gap: 32px;
+  grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto;
+  grid-template-areas: "titulo ." ". ." "legenda frase";
+  min-height: calc(100svh - 60px - 80px);
+}
+h1 { grid-area: titulo; font-weight: 600; font-size: clamp(56px, 7vw, 96px); line-height: 0.92; letter-spacing: -0.04em; }
+.role {
+  grid-area: frase; align-self: end; justify-self: end; text-align: right; max-width: 12ch;
+  font-size: clamp(28px, 3.4vw, 50px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 500;
+}
+.hero-legenda { grid-area: legenda; align-self: end; display: grid; gap: 20px; max-width: 38ch; }
+.lede { color: var(--muted); font-size: 16px; line-height: 1.55; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Títulos e projetos */
+h2 { font-weight: 600; font-size: clamp(40px, 5.4vw, 76px); line-height: 0.98; letter-spacing: -0.035em; }
 .result { font-size: clamp(19px, 1.8vw, 23px); line-height: 1.3; letter-spacing: -0.015em; }
 .body { color: var(--muted); }
 .stack { font: 500 12.5px/1.6 var(--font-mono); color: var(--muted); }
+
+/* Previews: o quadro inteiro é o link. Largura arredondada para pixel inteiro, assim a borda
+   de 1px cai na grade e aparece igual dos quatro lados (com largura fracionária a direita sumia). */
+.shot-wrap { position: relative; margin: 4px 0 0; width: 100%; width: round(down, 100%, 1px); }
 .shot {
-  display: block; width: 100%; margin-top: 12px; border: 1px solid var(--line); overflow: hidden;
+  display: block; aspect-ratio: 16 / 10; overflow: hidden;
+  border: 1px solid var(--line); background: var(--raised);
   transition: border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
 }
-.shot img { width: 100%; }
-video.shot { height: auto; background: var(--raised); }
-/* No hover: 1px de borda + 1px de box-shadow = 2px de destaque. A largura do
-   preview e fracionaria, entao a aresta direita cai fora da grade de pixels e
-   um traco de 1px some em telas DPR 1; com 2px garantimos pelo menos 1 pixel
-   solido em todos os lados, inclusive a direita. */
-.shot:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); transform: translateY(-2px); }
+.shot video, .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+a.shot:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); transform: translateY(-2px); }
+.shot-pause {
+  position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center;
+  width: 36px; height: 36px; padding: 0; cursor: pointer;
+  color: var(--ink); background: color-mix(in srgb, var(--bg) 72%, transparent);
+  border: 1px solid var(--line); border-radius: 2px;
+  transition: border-color 160ms, transform 200ms var(--ease-out);
+}
+.shot-pause:hover { border-color: var(--ink); }
+.shot-wrap:hover .shot-pause { transform: translateY(-2px); }
+@media (pointer: coarse) { .shot-pause { width: 44px; height: 44px; } }
 
 /* Carreira */
 .career { align-items: flex-start; }
@@ -158,7 +189,7 @@ video.shot { height: auto; background: var(--raised); }
 .timeline p:not(.when) { margin-top: 6px; color: var(--muted); font-size: 15.5px; }
 .sub-head { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; margin-top: 24px; }
 .cases { display: grid; gap: 12px; width: 100%; }
-.case { padding: 20px; border: 1px solid var(--line); background: color-mix(in srgb, var(--raised) 82%, transparent); backdrop-filter: blur(6px); }
+.case { padding: 20px; border: 1px solid var(--line); background: var(--raised); }
 .case h4 { font-weight: 500; font-size: 19px; letter-spacing: -0.02em; margin-top: 4px; }
 .case ul { margin: 12px 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; color: var(--muted); }
 .case li::marker { color: var(--accent); }
@@ -171,15 +202,34 @@ video.shot { height: auto; background: var(--raised); }
 .contact { display: grid; width: 100%; margin-top: 8px; }
 .contact-row {
   display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; align-items: center; gap: 12px;
-  min-height: 60px; border-bottom: 1px solid var(--line); text-decoration: none;
+  min-height: 60px; padding-block: 12px; border-bottom: 1px solid var(--line); text-decoration: none;
 }
 .contact-row:first-child { border-top: 1px solid var(--line); }
 a.contact-row { transition: padding-left 200ms var(--ease-out); }
 a.contact-row:hover { padding-left: 6px; }
 .contact-label { font: 500 12px/1 var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-.contact-value { font-size: 17px; overflow-wrap: anywhere; }
+.contact-value { font-size: 17px; }
 .select-all { user-select: all; }
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-block: 28px 40px; border-top: 1px solid var(--line); font: 400 12.5px/1.6 var(--font-mono); color: var(--muted); }
+
+/* Celular e tablet: a forma ganha uma faixa própria no topo de cada seção (o canvas desenha
+   dentro dela) e as anotações viram uma linha logo abaixo, em vez de pontos atrás do texto. */
+@media (max-width: 959px) {
+  .stage { flex-direction: column; align-items: stretch; justify-content: flex-start; padding-block: 24px 72px; min-height: auto; }
+  .band { display: block; height: 38svh; min-height: 220px; }
+  .notas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; padding: 4px var(--gutter) 28px; }
+  .hero { min-height: auto; padding-block: 8px 56px; }
+  .hero .band { height: 50svh; min-height: 300px; }
+  .hero-grid { display: flex; flex-direction: column; gap: 18px; min-height: 0; }
+  .role { align-self: flex-start; justify-self: auto; text-align: left; max-width: none; }
+  .hero-legenda { max-width: none; }
+}
+@media (max-width: 480px) {
+  .hero-actions .btn { flex: 1 1 100%; }
+  /* E-mail inteiro numa linha: o rótulo sobe para cima do valor. */
+  .contact-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; padding-block: 12px; }
+  .contact-label { grid-column: 1 / -1; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
