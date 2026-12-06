@@ -256,8 +256,6 @@ export default function Scene() {
     if (!canvas || !ctx) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const calmo = new URLSearchParams(window.location.search).get("calmo") === "1";
-    const giro = calmo ? 0.5 : 1;
     const toque = window.matchMedia("(pointer: coarse)").matches;
     // O retrato 3D gasta cerca de um quarto dos pontos na nuca e nas laterais,
     // então com ele há mais pontos para a frente continuar tão densa.
@@ -278,11 +276,10 @@ export default function Scene() {
     let vivo = true;
     // Padrão: retrato sorrindo só de frente (o preferido). ?retrato=3d mostra a versão com laterais e nuca
     // e ?retrato=2 a foto séria, para comparar.
-    // Opções em teste para o Ideraldo escolher: ?retrato=suave|contorno|linhas|uniforme|uniforme2|3d|2 e ?calmo=1
-    // (retrato 20% menor, quase sem balanço sozinho e giro pela metade).
-    const busca = new URLSearchParams(window.location.search);
-    const qual = busca.get("retrato");
-    const arquivo = qual && ["2", "3d", "suave", "contorno", "linhas", "uniforme", "uniforme2"].includes(qual) ? `/retrato-${qual}.bin` : "/retrato.bin";
+    // Padrão: retrato no estilo Dot Portrait (rosto liso, sem feições; óculos e cachos acesos).
+    // ?retrato=sorrindo|3d|2 mostram as versões antigas, para comparar.
+    const qual = new URLSearchParams(window.location.search).get("retrato");
+    const arquivo = qual && ["2", "3d", "sorrindo"].includes(qual) ? `/retrato-${qual}.bin` : "/retrato.bin";
     fetch(arquivo)
       .then((r) => (r.ok ? r.arrayBuffer() : null))
       .then((buf) => {
@@ -352,8 +349,8 @@ export default function Scene() {
     const onMove = (e: PointerEvent) => {
       mx = e.clientX; my = e.clientY;
       // Giro curto: as formas planas (código, folha, envelope) nunca ficam de perfil.
-      alvoYaw = (e.clientX / w - 0.5) * 0.9 * giro;
-      alvoPitch = (e.clientY / h - 0.5) * 0.5 * giro;
+      alvoYaw = (e.clientX / w - 0.5) * 0.9;
+      alvoPitch = (e.clientY / h - 0.5) * 0.5;
     };
     const onLeave = () => { mx = my = -9999; };
     if (!toque) {
@@ -376,8 +373,8 @@ export default function Scene() {
       g -= neutroG; b -= neutroB;
       const lim = (v: number, m: number) => Math.max(-m, Math.min(m, v));
       // 30 graus de inclinação levam ao giro máximo.
-      alvoYaw = lim(g / 30, 1) * 0.7 * giro;
-      alvoPitch = lim(b / 30, 1) * 0.35 * giro;
+      alvoYaw = lim(g / 30, 1) * 0.7;
+      alvoPitch = lim(b / 30, 1) * 0.35;
     };
     if (toque) window.addEventListener("deviceorientation", onOrient);
 
@@ -389,12 +386,12 @@ export default function Scene() {
     const lugar = (i: number, largo: boolean) => {
       if (largo) {
         return secoes[i]?.dataset.pos === "centro"
-          ? { ox: w * 0.5, oy: h * 0.53 + (calmo ? h * 0.04 : 0), esc: Math.min(w * 0.34, h * 0.45) * (calmo ? 0.8 : 1) }
+          ? { ox: w * 0.5, oy: h * 0.57, esc: Math.min(w * 0.34, h * 0.45) * 0.8 }
           : { ox: w * 0.73, oy: h * 0.5, esc: Math.min(w * 0.4, h * 0.72) * 0.46 };
       }
       const f = faixas[i];
       return f
-        ? { ox: w * 0.5, oy: f.top + f.height / 2, esc: Math.min(w * 0.42, f.height * 0.46) * (calmo && i === 0 ? 0.85 : 1) }
+        ? { ox: w * 0.5, oy: f.top + f.height / 2, esc: Math.min(w * 0.42, f.height * 0.46) * (secoes[i]?.dataset.forma === "retrato" ? 0.85 : 1) }
         : { ox: w * 0.5, oy: h * 0.5, esc: Math.min(w * 0.8, h * 0.72) * 0.46 };
     };
 
@@ -429,9 +426,11 @@ export default function Scene() {
       // No celular a forma tem a faixa só dela, então pode aparecer inteira.
       const base = largo || faixas[a] ? 1 : 0.26;
 
-      yaw += (alvoYaw - yaw) * 0.06; pitch += (alvoPitch - pitch) * 0.06;
+      // O retrato gira pela metade e quase não balança sozinho: rosto que acompanha demais o visitante incomoda.
+      const calma = 1 - 0.5 * wr;
+      yaw += (alvoYaw * calma - yaw) * 0.06; pitch += (alvoPitch * calma - pitch) * 0.06;
       // Oscila em vez de girar sem parar: a forma sempre fica de frente o bastante para ler.
-      const ry = yaw + (reduce ? 0.2 : Math.sin(t * 0.00035) * (calmo ? 0.1 : 0.35)), rx = pitch + 0.1;
+      const ry = yaw + (reduce ? 0.2 : Math.sin(t * 0.00035) * (0.35 - 0.25 * wr)), rx = pitch + 0.1;
       const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
       const tt = reduce ? 0 : t * 0.0011;
 
