@@ -258,8 +258,9 @@ export default function Scene() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const toque = window.matchMedia("(pointer: coarse)").matches;
     // O retrato 3D gasta cerca de um quarto dos pontos na nuca e nas laterais,
-    // então há mais pontos para a frente continuar tão densa quanto antes.
-    const N = window.innerWidth < 720 ? 4400 : 8000;
+    // então com ele há mais pontos para a frente continuar tão densa.
+    const tresDPedido = new URLSearchParams(window.location.search).get("retrato") === "3d";
+    const N = window.innerWidth < 720 ? (tresDPedido ? 4400 : 3600) : (tresDPedido ? 8000 : 6200);
 
     const formas = {} as Record<Forma, P3[]>;
     (Object.keys(GERADORES) as Forma[]).forEach((f) => (formas[f] = GERADORES[f](N)));
@@ -273,15 +274,15 @@ export default function Scene() {
     // somem quando a cabeça gira, senão a nuca apareceria através do rosto.
     let normRet: Float32Array | null = null;
     let vivo = true;
-    // Padrão: retrato sorrindo com volume (frente, laterais e nuca).
-    // ?retrato=2 mostra a segunda foto (só a frente) e ?retrato=anime a versão anime (com volume), para comparar.
+    // Padrão: retrato sorrindo só de frente (o preferido). ?retrato=3d mostra a versão com laterais e nuca
+    // e ?retrato=2 a foto séria, para comparar.
     const qual = new URLSearchParams(window.location.search).get("retrato");
-    const arquivo = qual === "2" ? "/retrato-2.bin" : qual === "anime" ? "/retrato-anime.bin" : "/retrato-3d.bin";
+    const arquivo = qual === "2" ? "/retrato-2.bin" : qual === "3d" ? "/retrato-3d.bin" : "/retrato.bin";
     fetch(arquivo)
       .then((r) => (r.ok ? r.arrayBuffer() : null))
       .then((buf) => {
         if (!vivo || !buf) return;
-        const tresD = arquivo !== "/retrato-2.bin";
+        const tresD = arquivo === "/retrato-3d.bin";
         const base = tresD ? decodificarRetrato3d(buf) : decodificarRetrato(buf);
         const passo = tresD ? 7 : 4, total = base.length / passo;
         formas.retrato = Array.from({ length: N }, (_, i) => {
