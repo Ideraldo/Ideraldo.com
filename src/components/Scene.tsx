@@ -238,7 +238,7 @@ export default function Scene() {
       // Cada seção "segura" sua forma enquanto o meio da tela está dentro dela; entre duas, morfa.
       const faixa = secoes.map((el) => {
         const r = el.getBoundingClientRect();
-        const pad = Math.min(h * 0.45, r.height / 2);
+        const pad = Math.min(h * 0.40, r.height / 2);
         return [r.top + pad, r.bottom - pad];
       });
       let a = 0, k = 0;
@@ -248,7 +248,10 @@ export default function Scene() {
       }
       const A = formas[(secoes[a]?.dataset.forma as Forma) || "esfera"];
       const B = formas[(secoes[Math.min(a + 1, secoes.length - 1)]?.dataset.forma as Forma) || "esfera"];
-      const explode = Math.sin(Math.PI * k);
+      // Dispersão suave: sin² fica baixa nas pontas e só atinge o pico no meio
+      // da transição, então uma rolagem pequena quase não desmonta a forma.
+      const e = Math.sin(Math.PI * k);
+      const explode = e * e;
 
       yaw += (alvoYaw - yaw) * 0.06; pitch += (alvoPitch - pitch) * 0.06;
       const ry = yaw + (reduce ? 0.5 : t * 0.00022), rx = pitch + 0.12;
