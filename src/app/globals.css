@@ -133,12 +133,16 @@ h2 { font-weight: 600; font-size: clamp(40px, 5.4vw, 76px); line-height: 0.95; l
 .body { color: var(--muted); }
 .stack { font: 500 12.5px/1.6 var(--font-mono); color: var(--muted); }
 .shot {
-  display: block; width: 100%; margin-top: 12px; box-shadow: 0 0 0 1px var(--line); overflow: hidden;
-  transition: box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
+  display: block; width: 100%; margin-top: 12px; border: 1px solid var(--line); overflow: hidden;
+  transition: border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
 }
 .shot img { width: 100%; }
 video.shot { height: auto; background: var(--raised); }
-.shot:hover { box-shadow: 0 0 0 1px var(--accent); transform: translateY(-2px); }
+/* No hover: 1px de borda + 1px de box-shadow = 2px de destaque. A largura do
+   preview e fracionaria, entao a aresta direita cai fora da grade de pixels e
+   um traco de 1px some em telas DPR 1; com 2px garantimos pelo menos 1 pixel
+   solido em todos os lados, inclusive a direita. */
+.shot:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); transform: translateY(-2px); }
 
 /* Carreira */
 .career { align-items: flex-start; }
