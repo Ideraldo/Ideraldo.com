@@ -259,7 +259,8 @@ export default function Scene() {
     const toque = window.matchMedia("(pointer: coarse)").matches;
     // O retrato 3D gasta cerca de um quarto dos pontos na nuca e nas laterais,
     // então com ele há mais pontos para a frente continuar tão densa.
-    const tresDPedido = new URLSearchParams(window.location.search).get("retrato") === "3d";
+    const pedido = new URLSearchParams(window.location.search).get("retrato");
+    const tresDPedido = !pedido || pedido === "3d";
     const N = window.innerWidth < 720 ? (tresDPedido ? 4400 : 3600) : (tresDPedido ? 8000 : 6200);
 
     const formas = {} as Record<Forma, P3[]>;
@@ -276,7 +277,8 @@ export default function Scene() {
     let vivo = true;
     // Padrão: retrato sorrindo só de frente (o preferido). ?retrato=3d mostra a versão com laterais e nuca
     // e ?retrato=2 a foto séria, para comparar.
-    // Padrão: retrato no estilo Dot Portrait (rosto liso, sem feições; óculos e cachos acesos).
+    // Padrão: retrato no estilo Dot Portrait (rosto liso, sem feições; óculos e cachos acesos), com volume 3D
+    // (laterais e nuca), no mesmo formato de retrato-3d.bin.
     // ?retrato=sorrindo|3d|2 mostram as versões antigas, para comparar.
     const qual = new URLSearchParams(window.location.search).get("retrato");
     const arquivo = qual && ["2", "3d", "sorrindo"].includes(qual) ? `/retrato-${qual}.bin` : "/retrato.bin";
@@ -284,7 +286,7 @@ export default function Scene() {
       .then((r) => (r.ok ? r.arrayBuffer() : null))
       .then((buf) => {
         if (!vivo || !buf) return;
-        const tresD = arquivo === "/retrato-3d.bin";
+        const tresD = arquivo === "/retrato.bin" || arquivo === "/retrato-3d.bin";
         const base = tresD ? decodificarRetrato3d(buf) : decodificarRetrato(buf);
         const passo = tresD ? 7 : 4, total = base.length / passo;
         formas.retrato = Array.from({ length: N }, (_, i) => {
@@ -426,8 +428,9 @@ export default function Scene() {
       // No celular a forma tem a faixa só dela, então pode aparecer inteira.
       const base = largo || faixas[a] ? 1 : 0.26;
 
-      // O retrato gira pela metade e quase não balança sozinho: rosto que acompanha demais o visitante incomoda.
-      const calma = 1 - 0.5 * wr;
+      // O retrato quase não balança sozinho (rosto que se mexe sem motivo incomoda), mas segue o mouse quase inteiro
+      // para mostrar as laterais e a nuca.
+      const calma = 1 - 0.1 * wr;
       yaw += (alvoYaw * calma - yaw) * 0.06; pitch += (alvoPitch * calma - pitch) * 0.06;
       // Oscila em vez de girar sem parar: a forma sempre fica de frente o bastante para ler.
       const ry = yaw + (reduce ? 0.2 : Math.sin(t * 0.00035) * (0.35 - 0.25 * wr)), rx = pitch + 0.1;
